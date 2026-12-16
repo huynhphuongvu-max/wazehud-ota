@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WazeHUD – Cập nhật qua Bluetooth</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: #0f1216; color: #eef2f6; }
+  main { max-width: 440px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 21px; margin: 4px 0 4px; color: #4fc3ff; }
+  .sub { color: #9aa6b2; font-size: 14px; margin: 0 0 18px; }
+  .step { background: #181d23; border: 1px solid #262e37; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  .step h2 { font-size: 15px; margin: 0 0 10px; display: flex; gap: 10px; align-items: center; }
+  .num { width: 24px; height: 24px; border-radius: 50%; background: #4fc3ff; color: #0f1216;
+         display: inline-grid; place-items: center; font-size: 13px; font-weight: 700; flex: none; }
+  .done .num { background: #3ddc84; }
+  button { width: 100%; min-height: 48px; border: 0; border-radius: 10px; font-size: 16px; font-weight: 700;
+           background: #2f8cff; color: #fff; }
+  button:disabled { background: #2a3139; color: #6d7782; }
+  button.ghost { background: transparent; border: 1px solid #3a444f; color: #c9d2db; min-height: 40px; margin-top: 8px; }
+  label.file { display: block; border: 2px dashed #3a444f; border-radius: 10px; padding: 14px; text-align: center;
+               color: #c9d2db; font-size: 15px; }
+  input[type=file] { display: none; }
+  .info { font-size: 13px; color: #9aa6b2; margin-top: 8px; word-break: break-word; }
+  .bar { height: 14px; background: #262e37; border-radius: 7px; overflow: hidden; margin: 12px 0 6px; }
+  .bar > div { height: 100%; width: 0; background: #3ddc84; transition: width .2s; }
+  #status { font-size: 15px; font-weight: 600; min-height: 22px; }
+  .ok { color: #3ddc84; } .err { color: #ff6b6b; } .warn { color: #ffc35c; }
+  ul { padding-left: 18px; margin: 6px 0 0; color: #9aa6b2; font-size: 13px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>WazeHUD – Cập nhật firmware</h1>
+  <p class="sub">Nạp qua Bluetooth bằng Chrome trên Android, không cần máy tính.</p>
+
+  <div class="step" id="s0">
+    <h2><span class="num">!</span>Trước khi bắt đầu</h2>
+    <ul>
+      <li>Bật Bluetooth và Vị trí (GPS) trên điện thoại.</li>
+      <li><b>Thoát hẳn WazeMod</b> (hoặc tắt kết nối HUD trong WazeMod) để HUD rảnh cho Chrome.</li>
+      <li>HUD đang có điện, điện thoại để gần HUD.</li>
+    </ul>
+  </div>
+
+  <div class="step" id="s1">
+    <h2><span class="num">1</span>Chọn file firmware (.bin)</h2>
+    <label class="file" for="file" id="fileLabel">📂 Chạm để chọn file .bin</label>
+    <input type="file" id="file" accept=".bin,application/octet-stream">
+    <div class="info" id="fileInfo"></div>
+  </div>
+
+  <div class="step" id="s2">
+    <h2><span class="num">2</span>Kết nối HUD</h2>
+    <button id="connect">Kết nối WazeHUD</button>
+    <div class="info" id="devInfo"></div>
+  </div>
+
+  <div class="step" id="s3">
+    <h2><span class="num">3</span>Nạp</h2>
+    <button id="start" disabled>Bắt đầu cập nhật</button>
+    <div class="bar"><div id="bar"></div></div>
+    <div id="status"></div>
+    <div class="info" id="detail"></div>
+    <button class="ghost" id="cancel" hidden>Hủy</button>
+  </div>
+</main>
+
+<script>
+const SVC  = '8a7e00f0-4d6e-4c48-9a9d-484c504c0001';
+const CTRL = '8a7e00f1-4d6e-4c48-9a9d-484c504c0001';
+const DATA = '8a7e00f2-4d6e-4c48-9a9d-484c504c0001';
+const ERR = {
+  1: 'HUD đang bận, thử lại sau vài giây.', 2: 'Kích thước file không hợp lệ.', 3: 'HUD không có vùng nhớ cập nhật.',
+  4: 'Xóa bộ nhớ thất bại.', 5: 'File này không phải firmware của WazeHUD.', 6: 'Ghi bộ nhớ thất bại.',
+  7: 'Quá 20 giây không nhận được dữ liệu.', 8: 'File gửi bị thiếu.', 9: 'File hỏng: kiểm tra không khớp.',
+  10: 'Không đặt được bản mới để khởi động.', 11: 'Đã hủy.', 12: 'Mất kết nối Bluetooth.', 13: 'Dữ liệu đến quá nhanh.'
+};
+const $ = id => document.getElementById(id);
+let image = null, device = null, ctrl = null, data = null;
+let waiters = [], acked = 0, failure = null, busy = false, cancelled = false, wakeLock = null;
+
+function setStatus(text, cls = '') { $('status').textContent = text; $('status').className = cls; }
+function refresh() {
+  $('start').disabled = busy || !image || !ctrl;
+  $('s1').classList.toggle('done', !!image);
+  $('s2').classList.toggle('done', !!ctrl);
+}
+
+if (!navigator.bluetooth) {
+  setStatus('Trình duyệt này không hỗ trợ Bluetooth. Hãy mở trang bằng Chrome trên Android.', 'err');
+  $('connect').disabled = true;
+}
+
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  image = null;
+  if (f) {
+    const buf = new Uint8Array(await f.arrayBuffer());
+    if (buf.length < 1024 || buf[0] !== 0xE9) {
+      $('fileInfo').innerHTML = '<span class="err">File không phải firmware ESP32 (.bin của app).</span>';
+    } else {
+      image = buf;
+      const desc = new TextDecoder().decode(buf.subarray(48, 80)).replace(/\0.*$/s, '');
+      const proj = new TextDecoder().decode(buf.subarray(80, 112)).replace(/\0.*$/s, '');
+      $('fileLabel').textContent = '📄 ' + f.name;
+      $('fileInfo').textContent = `${(buf.length / 1024).toFixed(0)} KB · ${proj} ${desc}`;
+    }
+  }
+  refresh();
+});
+
+function onNotify(ev) {
+  const v = new Uint8Array(ev.target.value.buffer);
+  if (v[0] === 0x83 && v.length >= 5) {
+    acked = v[1] | (v[2] << 8) | (v[3] << 16) | (v[4] << 24) >>> 0;
+  } else if (v[0] === 0x84) {
+    failure = v[1];
+  }
+  const keep = [];
+  for (const w of waiters) { if (w.code === v[0]) w.resolve(v[1]); else keep.push(w); }
+  waiters = keep;
+}
+function waitFor(code, ms) {
+  return new Promise((resolve, reject) => {
+    const w = { code, resolve };
+    waiters.push(w);
+    setTimeout(() => { waiters = waiters.filter(x => x !== w); reject(new Error('timeout')); }, ms);
+  });
+}
+
+$('connect').addEventListener('click', async () => {
+  try {
+    setStatus('Đang tìm HUD...');
+    device = await navigator.bluetooth.requestDevice({ filters: [{ name: 'WazeHUD' }], optionalServices: [SVC] });
+    device.addEventListener('gattserverdisconnected', () => {
+      ctrl = data = null;
+      $('devInfo').textContent = 'Đã ngắt kết nối.';
+      if (busy) failure = failure ?? 12;
+      refresh();
+    });
+    const server = await device.gatt.connect();
+    const svc = await server.getPrimaryService(SVC);
+    ctrl = await svc.getCharacteristic(CTRL);
+    data = await svc.getCharacteristic(DATA);
+    ctrl.addEventListener('characteristicvaluechanged', onNotify);
+    await ctrl.startNotifications();
+    $('devInfo').textContent = '✅ Đã kết nối ' + (device.name || 'WazeHUD');
+    setStatus('');
+  } catch (e) {
+    ctrl = data = null;
+    const msg = String(e && e.message || e);
+    if (/No Services|service/i.test(msg)) setStatus('HUD đang chạy firmware cũ, chưa có cập nhật Bluetooth. Cần nạp bằng dây USB một lần.', 'err');
+    else if (!/cancel/i.test(msg)) setStatus('Không kết nối được: ' + msg, 'err');
+    else setStatus('');
+  }
+  refresh();
+});
+
+$('cancel').addEventListener('click', async () => {
+  cancelled = true;
+  try { await ctrl.writeValueWithResponse(new Uint8Array([3])); } catch (_) {}
+});
+
+async function sendChunk(bytes) {
+  if (data.writeValueWithoutResponse) return data.writeValueWithoutResponse(bytes);
+  return data.writeValue(bytes);
+}
+
+$('start').addEventListener('click', async () => {
+  busy = true; cancelled = false; failure = null; acked = 0;
+  $('cancel').hidden = false;
+  refresh();
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (_) {}
+  const size = image.length;
+  const t0 = performance.now();
+  try {
+    setStatus('HUD đang xóa bộ nhớ cũ (khoảng 10–30 giây)...', 'warn');
+    $('bar').style.width = '0%';
+    const begin = new Uint8Array([1, size & 255, (size >> 8) & 255, (size >> 16) & 255, (size >>> 24) & 255]);
+    const ready = waitFor(0x81, 90000);
+    await ctrl.writeValueWithResponse(begin);
+    const code = await ready;
+    if (code !== 0) throw new Error(ERR[code] || ('Lỗi ' + code));
+
+    setStatus('Đang nạp...', '');
+    let chunk = 240, sent = 0;
+    const WINDOW = 48 * 1024;
+    while (sent < size) {
+      if (cancelled) throw new Error(ERR[11]);
+      if (failure !== null) throw new Error(ERR[failure] || ('Lỗi ' + failure));
+      if (sent - acked > WINDOW) { await new Promise(r => setTimeout(r, 20)); continue; }
+      const part = image.subarray(sent, Math.min(size, sent + chunk));
+      try {
+        await sendChunk(part);
+      } catch (e) {
+        if (sent === 0 && chunk > 20) { chunk = chunk > 180 ? 180 : 20; continue; }  // smaller MTU
+        throw e;
+      }
+      sent += part.length;
+      const pct = Math.floor(sent * 100 / size);
+      $('bar').style.width = pct + '%';
+      const secs = (performance.now() - t0) / 1000;
+      $('detail').textContent = `${pct}% · ${(sent / 1024).toFixed(0)}/${(size / 1024).toFixed(0)} KB · ${(sent / 1024 / secs).toFixed(1)} KB/s`;
+      setStatus('Đang nạp: ' + pct + '%');
+    }
+
+    setStatus('HUD đang kiểm tra file...', 'warn');
+    const finished = waitFor(0x82, 60000);
+    await ctrl.writeValueWithResponse(new Uint8Array([2]));
+    const fin = await finished;
+    if (fin !== 0) throw new Error(ERR[fin] || ('Lỗi ' + fin));
+    $('bar').style.width = '100%';
+    setStatus('✅ Cập nhật thành công! HUD đang khởi động lại.', 'ok');
+    $('detail').textContent = `Xong trong ${Math.round((performance.now() - t0) / 1000)} giây. Mở lại WazeMod để dùng.`;
+  } catch (e) {
+    const msg = e.message === 'timeout' ? 'HUD không phản hồi.' : (failure !== null ? (ERR[failure] || e.message) : e.message);
+    setStatus('❌ ' + msg, 'err');
+    $('detail').textContent = 'HUD vẫn giữ firmware cũ. Có thể bấm Kết nối rồi thử lại.';
+  } finally {
+    busy = false;
+    $('cancel').hidden = true;
+    try { await wakeLock?.release(); } catch (_) {}
+    refresh();
+  }
+});
+</script>
+</body>
+</html>

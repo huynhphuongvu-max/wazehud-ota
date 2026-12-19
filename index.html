@@ -1,76 +1,486 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WazeHUD – Cập nhật qua Bluetooth</title>
+<meta name="theme-color" content="#ffffff">
+<title>WazeHUD – Màn hình HUD đặt taplo</title>
+<meta name="description" content="WazeHUD: màn hình HUD 2.8 inch hiện chỉ đường, biển tốc độ, camera từ cộng đồng Waze. Hướng dẫn sử dụng và cập nhật firmware qua Bluetooth.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         background: #0f1216; color: #eef2f6; }
-  main { max-width: 440px; margin: 0 auto; padding: 20px 16px 40px; }
-  h1 { font-size: 21px; margin: 4px 0 4px; color: #4fc3ff; }
-  .sub { color: #9aa6b2; font-size: 14px; margin: 0 0 18px; }
-  .step { background: #181d23; border: 1px solid #262e37; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
-  .step h2 { font-size: 15px; margin: 0 0 10px; display: flex; gap: 10px; align-items: center; }
-  .num { width: 24px; height: 24px; border-radius: 50%; background: #4fc3ff; color: #0f1216;
-         display: inline-grid; place-items: center; font-size: 13px; font-weight: 700; flex: none; }
-  .done .num { background: #3ddc84; }
-  button { width: 100%; min-height: 48px; border: 0; border-radius: 10px; font-size: 16px; font-weight: 700;
-           background: #2f8cff; color: #fff; }
-  button:disabled { background: #2a3139; color: #6d7782; }
-  button.ghost { background: transparent; border: 1px solid #3a444f; color: #c9d2db; min-height: 40px; margin-top: 8px; }
-  label.file { display: block; border: 2px dashed #3a444f; border-radius: 10px; padding: 14px; text-align: center;
-               color: #c9d2db; font-size: 15px; }
+  :root {
+    --bg: #f4f6f9; --paper: #ffffff; --ink: #0d1726; --ink2: #44536a; --muted: #7a889b; --line: #e3e8ef;
+    --blue: #0a84ff; --cyan: #19c3e6; --green: #12b76a; --amber: #f5a300; --red: #ef4444; --yellow: #ffe066;
+    --font: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+    --shadow: 0 1px 2px rgba(13,23,38,.06), 0 8px 24px rgba(13,23,38,.06);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  h1, h2, h3 { margin: 0; line-height: 1.15; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  section { scroll-margin-top: 70px; }
+  .eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--blue); text-transform: uppercase; }
+  h2 { font-size: clamp(28px, 4.2vw, 40px); font-weight: 900; letter-spacing: -.02em; margin: 8px 0 14px; }
+  .lead2 { color: var(--ink2); font-size: 17px; max-width: 620px; margin: 0 0 28px; }
+  .mark { background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%); padding: 0 .08em; }
+
+  /* reveal on scroll */
+  .rv { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .rv.in { opacity: 1; transform: none; }
+  .rv.d1 { transition-delay: .08s; } .rv.d2 { transition-delay: .16s; } .rv.d3 { transition-delay: .24s; }
+
+  /* Header */
+  header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.85); backdrop-filter: saturate(1.6) blur(12px);
+           border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .logo { display: flex; align-items: center; gap: 9px; font-weight: 900; font-size: 21px; text-decoration: none; letter-spacing: -.02em; }
+  .logo i { width: 30px; height: 30px; border-radius: 9px; background: var(--ink); display: grid; place-items: center; }
+  .logo i::after { content: ""; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent;
+                   border-bottom: 13px solid var(--cyan); transform: translateY(-1px); }
+  .logo b { color: var(--blue); }
+  header nav { display: none; gap: 26px; font-size: 15px; font-weight: 600; color: var(--ink2); }
+  header nav a { text-decoration: none; }
+  header nav a:hover { color: var(--blue); }
+  .buy { background: var(--ink); color: #fff; font-weight: 700; font-size: 14px; padding: 9px 16px; border-radius: 999px; text-decoration: none;
+         transition: transform .2s, background .2s; }
+  .buy:hover { background: var(--blue); transform: translateY(-1px); }
+
+  /* Hero */
+  .hero { padding: 40px 0 30px; position: relative; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: -40% -20% auto auto; width: 620px; height: 620px; border-radius: 50%;
+                  background: radial-gradient(circle, rgba(25,195,230,.22), transparent 65%); pointer-events: none; }
+  .hero-grid { display: grid; gap: 34px; position: relative; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 999px;
+           padding: 6px 14px 6px 8px; font-size: 13px; font-weight: 700; color: var(--ink2); box-shadow: var(--shadow); }
+  .badge em { font-style: normal; background: var(--green); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+  .hero h1 { font-size: clamp(36px, 5.6vw, 56px); font-weight: 900; letter-spacing: -.035em; margin: 18px 0 14px; }
+  .hero h1 .blue { color: var(--blue); }
+  .hero p { font-size: 18px; color: var(--ink2); margin: 0 0 26px; max-width: 480px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 0 22px; border-radius: 14px;
+         font: 700 16px var(--font); text-decoration: none; border: 0; cursor: pointer; transition: transform .15s, box-shadow .2s, background .2s; }
+  .btn:active { transform: scale(.97); }
+  .btn.main { background: var(--blue); color: #fff; box-shadow: 0 8px 20px rgba(10,132,255,.3); }
+  .btn.main:hover { box-shadow: 0 12px 28px rgba(10,132,255,.38); transform: translateY(-2px); }
+  .btn.line { background: var(--paper); color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.line:hover { border-color: var(--ink); }
+  .btn.full { width: 100%; }
+  .btn:disabled { background: #e6eaf0; color: #9aa6b5; box-shadow: none; transform: none; cursor: default; border-color: transparent; }
+  .trust { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 22px; font-size: 14px; color: var(--ink2); font-weight: 600; }
+  .trust span::before { content: "✓"; color: var(--green); font-weight: 900; margin-right: 6px; }
+
+  /* Animated HUD */
+  .stage { position: relative; padding: 18px 0 10px; }
+  .dash { position: relative; border-radius: 28px; padding: 28px 22px 34px; background: linear-gradient(160deg, #1d2633, #0c121b);
+          box-shadow: 0 30px 60px rgba(13,23,38,.25); overflow: hidden; }
+  .dash::before { content: ""; position: absolute; inset: 0; background:
+          repeating-linear-gradient(100deg, transparent 0 46%, rgba(255,255,255,.05) 46% 54%, transparent 54% 100%);
+          background-size: 220% 100%; animation: road 2.4s linear infinite; }
+  @keyframes road { to { background-position: -220% 0; } }
+  .hud { position: relative; margin: 0 auto; max-width: 400px; min-height: 230px; border-radius: 14px; background: #000;
+         border: 6px solid #2a323d; box-shadow: 0 0 0 1px #000, 0 0 50px rgba(25,195,230,.25); display: grid;
+         grid-template-columns: 1.15fr 1fr; grid-template-rows: auto 1fr auto; color: #fff; padding: 12px 14px; gap: 6px 12px; }
+  .hud-top { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 11px; color: #8fa0b3; font-weight: 700; letter-spacing: .06em; }
+  .hud-top .bt { color: #3ddc84; }
+  .hud-nav { display: flex; flex-direction: column; justify-content: center; }
+  .arrow { width: 78px; height: 78px; color: #19c3e6; transition: transform .5s; }
+  .hud-dist { font-weight: 900; font-size: 40px; line-height: 1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .hud-dist small { font-size: 18px; color: #8fa0b3; margin-left: 3px; }
+  .hud-spd { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sign { width: 74px; height: 74px; border-radius: 50%; background: #fff; border: 8px solid var(--red); color: #111; display: grid;
+          place-items: center; font-weight: 900; font-size: 27px; }
+  .hud.over .sign { animation: pulse .5s ease-in-out infinite alternate; }
+  @keyframes pulse { to { box-shadow: 0 0 0 8px rgba(239,68,68,.45); } }
+  .cur { font-weight: 900; font-size: 46px; line-height: 1; margin-top: 8px; font-variant-numeric: tabular-nums; color: #fff; transition: color .2s; }
+  .hud.over .cur { color: var(--red); }
+  .unit { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #3ddc84; }
+  .hud.over .unit { color: var(--red); }
+  .hud-street { grid-column: 1 / -1; font-size: 14px; color: #c7d2de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid #1d2733; padding-top: 6px; }
+  .hud.over { animation: flash .5s steps(2) infinite; }
+  @keyframes flash { 50% { box-shadow: 0 0 0 1px #000, 0 0 60px rgba(239,68,68,.55); } }
+  .float { position: absolute; background: var(--paper); border-radius: 14px; box-shadow: var(--shadow); padding: 10px 14px; font-size: 13px; font-weight: 700;
+           display: flex; align-items: center; gap: 8px; animation: bob 4s ease-in-out infinite; }
+  .float i { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); }
+  .f1 { left: -6px; top: 0; } .f2 { right: -6px; bottom: -6px; animation-delay: -2s; } .f2 i { background: var(--green); }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+
+  /* Stats strip */
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; margin: 26px 0 0; }
+  .stat { background: var(--paper); padding: 20px 18px; }
+  .stat b { display: block; font-size: 30px; font-weight: 900; letter-spacing: -.03em; }
+  .stat span { font-size: 14px; color: var(--ink2); }
+
+  .block { padding: 64px 0 0; }
+
+  /* Why */
+  .why { display: grid; gap: 14px; }
+  .why article { background: var(--paper); border-radius: 20px; padding: 22px; border: 1px solid var(--line); position: relative; overflow: hidden;
+                 transition: transform .25s, box-shadow .25s; }
+  .why article:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .why article::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c, var(--blue)); }
+  .why h3 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+  .why p { margin: 0; color: var(--ink2); font-size: 15px; }
+
+  /* Compare */
+  .cmp-wrap { background: var(--paper); border-radius: 22px; border: 1px solid var(--line); overflow: hidden; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .cmp th { padding: 16px; text-align: left; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: #fafbfd; }
+  .cmp th.us { color: #fff; background: var(--ink); }
+  .cmp td { padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+  .cmp td:first-child { color: var(--ink2); font-weight: 600; width: 34%; }
+  .cmp td.us { background: #f0f7ff; font-weight: 700; }
+  .ok { color: var(--green); } .no { color: var(--red); }
+  .cmp .ok::before { content: "✓ "; font-weight: 900; } .cmp .no::before { content: "✕ "; font-weight: 900; }
+
+  /* Steps */
+  .steps { display: grid; gap: 14px; counter-reset: s; }
+  .steps li { list-style: none; background: var(--paper); border-radius: 20px; padding: 20px 20px 20px 74px; position: relative; border: 1px solid var(--line); }
+  .steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 20px; top: 18px; width: 38px; height: 38px; border-radius: 12px;
+                      background: var(--ink); color: #fff; font-weight: 900; display: grid; place-items: center; font-size: 18px; }
+  .steps li:last-child::before { background: var(--green); }
+  .steps h3 { font-size: 17px; font-weight: 800; }
+  .steps p { margin: 4px 0 0; color: var(--ink2); font-size: 15px; }
+  .obdnote { margin-top: 14px; background: #ecfdf3; border: 1px solid #b7ebcd; border-radius: 16px; padding: 14px 16px; font-size: 15px; color: #0f5132; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 6px; letter-spacing: .04em; }
+  .chip.g { background: var(--green); color: #fff; } .chip.s { background: #dfe5ec; color: var(--ink2); }
+
+  /* Speed explainer */
+  .speed { display: grid; gap: 16px; }
+  .panel { background: var(--paper); border-radius: 22px; border: 1px solid var(--line); padding: 22px; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; margin: 6px 0 18px; }
+  .meter { border-radius: 16px; padding: 14px 6px; background: #f5f7fa; }
+  .meter span { display: block; font-size: 12px; font-weight: 800; letter-spacing: .05em; color: var(--muted); text-transform: uppercase; }
+  .meter b { display: block; font-size: 34px; font-weight: 900; letter-spacing: -.03em; font-variant-numeric: tabular-nums; transition: color .2s; }
+  .meter.hud { background: var(--ink); } .meter.hud span { color: #8fa0b3; } .meter.hud b { color: #fff; }
+  .meter.hud.match b { color: #3ddc84; }
+  .slider-row { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+  input[type=range] { flex: 1; accent-color: var(--blue); height: 28px; }
+  .off { min-width: 68px; text-align: right; font-variant-numeric: tabular-nums; color: var(--blue); }
+  .hint { font-size: 14px; color: var(--ink2); margin-top: 10px; min-height: 22px; }
+  .src { display: flex; gap: 8px; margin-bottom: 14px; }
+  .src button { flex: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 10px; font: 700 15px var(--font); cursor: pointer; color: var(--ink2); }
+  .src button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .two { display: grid; gap: 14px; }
+  .ver { border-radius: 20px; padding: 20px; background: var(--paper); border: 1px solid var(--line); }
+  .ver h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .ver p { margin: 0; color: var(--ink2); font-size: 15px; }
+  .tip { background: #fff8e6; border: 1px solid #ffe2a3; border-radius: 18px; padding: 16px 18px; font-size: 15px; color: #6b4b00; }
+  .tip b { color: #4a3300; }
+
+  /* OTA */
+  .ota { background: var(--paper); border-radius: 24px; border: 1px solid var(--line); padding: 22px; box-shadow: var(--shadow); max-width: 560px; }
+  .ota .pre { margin: 0 0 18px; padding: 14px 16px 14px 34px; background: #f5f7fa; border-radius: 14px; color: var(--ink2); font-size: 14px; }
+  .ota .pre li + li { margin-top: 4px; }
+  .sub-h { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; letter-spacing: .04em; margin: 22px 0 10px; color: var(--ink2); }
+  .sub-h .dot { width: 26px; height: 26px; border-radius: 8px; background: #e6eaf0; color: var(--ink2); display: grid; place-items: center; font-size: 13px; transition: background .3s; }
+  .done .sub-h .dot { background: var(--green); color: #fff; }
+  #s1 .sub-h { margin-top: 0; }
+  .or { text-align: center; color: var(--muted); font-size: 13px; margin: 10px 0; }
+  label.file { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px; border-radius: 14px; border: 2px dashed #cdd5df;
+               color: var(--ink2); font-size: 15px; font-weight: 700; cursor: pointer; transition: border-color .2s, background .2s; }
+  label.file:hover { border-color: var(--blue); background: #f5faff; }
   input[type=file] { display: none; }
-  .or { text-align: center; color: #6d7782; font-size: 13px; margin: 8px 0; }
-  .info { font-size: 13px; color: #9aa6b2; margin-top: 8px; word-break: break-word; }
-  .bar { height: 14px; background: #262e37; border-radius: 7px; overflow: hidden; margin: 12px 0 6px; }
-  .bar > div { height: 100%; width: 0; background: #3ddc84; transition: width .2s; }
-  #status { font-size: 15px; font-weight: 600; min-height: 22px; }
-  .ok { color: #3ddc84; } .err { color: #ff6b6b; } .warn { color: #ffc35c; }
-  ul { padding-left: 18px; margin: 6px 0 0; color: #9aa6b2; font-size: 13px; line-height: 1.5; }
+  .info { font-size: 13px; color: var(--muted); margin-top: 8px; word-break: break-word; }
+  .bar { height: 12px; background: #eef1f5; border-radius: 8px; overflow: hidden; margin: 16px 0 8px; }
+  .bar > div { height: 100%; width: 0; border-radius: 8px; transition: width .2s;
+               background: linear-gradient(90deg, var(--blue), var(--cyan), var(--blue)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  #status { font-size: 15px; font-weight: 700; min-height: 22px; }
+  .err { color: var(--red); } .warn { color: #b77900; }
+  #cancel { margin-top: 10px; min-height: 44px; }
+  .ota-side { display: grid; gap: 12px; align-content: start; }
+  .ota-side div { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; font-size: 15px; color: var(--ink2); }
+  .ota-side b { color: var(--ink); display: block; margin-bottom: 2px; }
+
+  /* Footer */
+  footer { margin-top: 72px; background: var(--ink); color: #c7d2de; padding: 40px 0 34px; }
+  footer .wrap { display: grid; gap: 20px; }
+  .zalo { display: flex; align-items: center; justify-content: center; gap: 12px; background: #0068ff; color: #fff; border-radius: 18px; padding: 16px;
+          text-decoration: none; font-weight: 900; font-size: 24px; transition: transform .2s; }
+  .zalo:hover { transform: translateY(-2px); }
+  .zalo span { background: #fff; color: #0068ff; font-size: 15px; font-weight: 900; padding: 3px 10px; border-radius: 8px; }
+  .zalo small { font-size: 15px; font-weight: 600; opacity: .9; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 14px; }
+  .foot nav { display: flex; gap: 18px; } .foot nav a { text-decoration: none; } .foot nav a:hover { color: #fff; }
+
+  @media (min-width: 820px) {
+    header nav { display: flex; }
+    .hero { padding: 64px 0 40px; }
+    .hero-grid { grid-template-columns: 1.05fr 1fr; align-items: center; }
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    .why { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: repeat(4, 1fr); }
+    .steps li { padding: 70px 20px 20px; } .steps li::before { top: 20px; }
+    .speed { grid-template-columns: 1.1fr 1fr; align-items: start; }
+    .ota-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
+  }
+  @media (max-width: 819px) { .ota-side { margin-top: 14px; } .two { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .rv { opacity: 1; transform: none; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>WazeHUD – Cập nhật firmware</h1>
-  <p class="sub">Nạp qua Bluetooth bằng Chrome trên Android, không cần máy tính.</p>
 
-  <div class="step" id="s0">
-    <h2><span class="num">!</span>Trước khi bắt đầu</h2>
-    <ul>
-      <li>Bật Bluetooth và Vị trí (GPS) trên điện thoại.</li>
-      <li><b>Thoát hẳn WazeMod</b> (hoặc tắt kết nối HUD trong WazeMod) để HUD rảnh cho Chrome.</li>
-      <li>HUD đang có điện, điện thoại để gần HUD.</li>
-    </ul>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top"><i></i>Waze<b>HUD</b></a>
+    <nav><a href="#tinhnang">Tính năng</a><a href="#huongdan">Hướng dẫn</a><a href="#tocdo">Tốc độ</a><a href="#capnhat">Cập nhật</a></nav>
+    <a class="buy" href="https://zalo.me/0945646999" target="_blank" rel="noopener">Mua ngay</a>
   </div>
+</header>
 
-  <div class="step" id="s1">
-    <h2><span class="num">1</span>Chọn firmware</h2>
-    <button id="latest">⬇ Dùng bản mới nhất</button>
-    <div class="or">hoặc</div>
-    <label class="file" for="file" id="fileLabel">📂 Chọn file .bin trên máy</label>
-    <input type="file" id="file" accept=".bin,application/octet-stream">
-    <div class="info" id="fileInfo"></div>
-  </div>
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="badge rv"><em>MỚI</em>Cập nhật firmware qua Bluetooth</span>
+        <h1 class="rv d1">Đường đi hiện <span class="blue">ngay trước mắt</span>, khỏi cúi nhìn điện thoại</h1>
+        <p class="rv d2">Màn hình 2.8 inch đặt taplo, nhận dẫn đường và cảnh báo từ <span class="mark">cộng đồng Waze</span>. Cắm nguồn là chạy.</p>
+        <div class="ctas rv d3">
+          <a class="btn main" href="#capnhat">Cập nhật firmware</a>
+          <a class="btn line" href="#huongdan">Hướng dẫn sử dụng</a>
+        </div>
+        <div class="trust rv d3"><span>Bảo hành 12 tháng</span><span>Không phí hàng tháng</span><span>Hỗ trợ qua Zalo</span></div>
+      </div>
 
-  <div class="step" id="s2">
-    <h2><span class="num">2</span>Kết nối HUD</h2>
-    <button id="connect">Kết nối WazeHUD</button>
-    <div class="info" id="devInfo"></div>
-  </div>
+      <div class="stage rv d2">
+        <div class="dash">
+          <div class="hud" id="demo" aria-label="Mô phỏng màn hình HUD">
+            <div class="hud-top"><span id="dClock">08:30</span><span class="bt">● WAZE</span></div>
+            <div class="hud-nav">
+              <svg class="arrow" id="dArrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path id="dPath" d="M7 21V11a3 3 0 0 1 3-3h8M14 4l4 4-4 4"/></svg>
+              <div class="hud-dist"><span id="dDist">350</span><small>m</small></div>
+            </div>
+            <div class="hud-spd">
+              <div class="sign" id="dLim">60</div>
+              <div class="cur" id="dSpd">54</div>
+              <div class="unit" id="dUnit">KM/H OBD</div>
+            </div>
+            <div class="hud-street" id="dStreet">Rẽ phải vào Quốc lộ 1A</div>
+          </div>
+        </div>
+        <div class="float f1"><i></i>Camera phía trước 300 m</div>
+        <div class="float f2"><i></i>Đã kết nối WazeMod</div>
+      </div>
+    </div>
 
-  <div class="step" id="s3">
-    <h2><span class="num">3</span>Nạp</h2>
-    <button id="start" disabled>Bắt đầu cập nhật</button>
-    <div class="bar"><div id="bar"></div></div>
-    <div id="status"></div>
-    <div class="info" id="detail"></div>
-    <button class="ghost" id="cancel" hidden>Hủy</button>
-  </div>
+    <div class="wrap">
+      <div class="stats rv">
+        <div class="stat"><b>0đ</b><span>phí hàng tháng</span></div>
+        <div class="stat"><b>12 tháng</b><span>bảo hành</span></div>
+        <div class="stat"><b>~1 phút</b><span>cập nhật qua Bluetooth</span></div>
+        <div class="stat"><b>−5…+15</b><span>km/h chỉnh cho khớp taplo</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="tinhnang">
+    <div class="wrap">
+      <div class="eyebrow rv">Tính năng</div>
+      <h2 class="rv">Biết trước mọi thứ trên đường</h2>
+      <p class="lead2 rv">Dữ liệu lấy từ Waze, nơi tài xế báo kẹt xe, camera, CSGT liên tục. HUD chỉ hiện điều cần thấy, đúng lúc.</p>
+      <div class="why">
+        <article class="rv" style="--c: var(--red)"><h3>Biển tốc độ và báo quá tốc độ</h3><p>Biển giới hạn hiện ngay theo đoạn đường. Chạy quá thì số chuyển đỏ, nháy và đọc cảnh báo tiếng Việt.</p></article>
+        <article class="rv d1" style="--c: var(--amber)"><h3>Camera, CSGT, tai nạn</h3><p>Do tài xế Waze báo, cập nhật từng phút. Có đếm ngược khoảng cách tới điểm cảnh báo.</p></article>
+        <article class="rv" style="--c: var(--blue)"><h3>Mũi tên rẽ và gợi ý làn</h3><p>Hướng rẽ, khoảng cách, tên đường sắp vào. Có chế độ lật gương để chiếu lên kính lái.</p></article>
+        <article class="rv d1" style="--c: var(--green)"><h3>Né kẹt xe theo thời gian thực</h3><p>Waze biết đường nào đang kẹt và tự đổi tuyến, HUD đi theo ngay.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="sosanh">
+    <div class="wrap">
+      <div class="eyebrow rv">So sánh</div>
+      <h2 class="rv">Khác gì HUD dùng app dẫn đường khác?</h2>
+      <div class="cmp-wrap rv">
+        <table class="cmp">
+          <thead><tr><th></th><th class="us">WazeHUD</th><th>App khác</th></tr></thead>
+          <tbody>
+            <tr><td>Nguồn bản đồ</td><td class="us">Waze, cộng đồng cập nhật</td><td>Bản đồ mở, cập nhật chậm hơn</td></tr>
+            <tr><td>Kẹt xe thời gian thực</td><td class="us ok">Có, tự né</td><td class="no">Thường không có</td></tr>
+            <tr><td>Camera, CSGT, tai nạn</td><td class="us ok">Tài xế báo từng phút</td><td>Dữ liệu cài sẵn</td></tr>
+            <tr><td>Phí sử dụng</td><td class="us ok">Không gói VIP</td><td>Nhiều app khóa tính năng sau gói VIP</td></tr>
+            <tr><td>Tốc độ từ xe (OBD2)</td><td class="us ok">Có, mất OBD tự về GPS</td><td>Tùy app</td></tr>
+            <tr><td>Bảo hành</td><td class="us ok">12 tháng</td><td>Tùy nơi bán</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="huongdan">
+    <div class="wrap">
+      <div class="eyebrow rv">Hướng dẫn</div>
+      <h2 class="rv">Dùng trong 4 bước</h2>
+      <ol class="steps" style="padding:0;margin:0">
+        <li class="rv"><h3>Cắm nguồn USB</h3><p>Cổng USB hoặc tẩu sạc trên xe. HUD bật ngay khi có điện.</p></li>
+        <li class="rv d1"><h3>Cài WazeMod</h3><p>Trên điện thoại Android. Bật Bluetooth và Vị trí. Chưa hỗ trợ iPhone.</p></li>
+        <li class="rv d2"><h3>Kết nối HUD</h3><p>Trong cài đặt WazeMod, mục HUD, bật kết nối và chọn <b>WazeHUD</b>.</p></li>
+        <li class="rv d3"><h3>Chọn điểm đến</h3><p>Mở Waze dẫn đường như bình thường. HUD hiện ngay.</p></li>
+      </ol>
+      <div class="obdnote rv"><b>Bản OBD2:</b> cắm cục OBD2 vào cổng chẩn đoán dưới vô lăng. HUD tự đọc tốc độ từ xe và hiện <span class="chip g">KM/H OBD</span>. Không có hoặc mất OBD2 thì tự chuyển về <span class="chip s">KM/H GPS</span>.</div>
+    </div>
+  </section>
+
+  <section class="block" id="tocdo">
+    <div class="wrap">
+      <div class="eyebrow rv">Tốc độ</div>
+      <h2 class="rv">Vì sao HUD lệch đồng hồ taplo?</h2>
+      <p class="lead2 rv">Đồng hồ taplo được chỉnh <b>báo cao hơn tốc độ thật</b> vài km/h để an toàn; quy chuẩn không cho phép báo thấp hơn. HUD hiện tốc độ thật nên thường thấp hơn taplo một chút. Bạn chỉnh bù được để hai bên khớp nhau.</p>
+      <div class="speed">
+        <div class="panel rv">
+          <div class="src" role="tablist">
+            <button class="on" data-src="gps">Bản GPS</button>
+            <button data-src="obd">Bản OBD2</button>
+          </div>
+          <div class="meters">
+            <div class="meter"><span>Tốc độ thật</span><b>80</b></div>
+            <div class="meter"><span>Taplo</span><b id="tTaplo">86</b></div>
+            <div class="meter hud" id="tHudBox"><span>HUD</span><b id="tHud">80</b></div>
+          </div>
+          <div class="slider-row"><span>Chỉnh bù</span><input type="range" id="tOff" min="-5" max="15" step="1" value="0" aria-label="Chỉnh bù tốc độ"><span class="off" id="tOffV">0 km/h</span></div>
+          <div class="hint" id="tHint">Kéo thanh trượt để HUD khớp taplo.</div>
+        </div>
+        <div class="two">
+          <div class="ver rv d1"><h3><span class="chip s">GPS</span>Bản tiêu chuẩn</h3><p>Tốc độ đo bằng GPS điện thoại. Có thể trễ khoảng 1 giây, chập chờn trong hầm. Chỉnh mục <b>“Hiệu chỉnh tốc độ GPS trên HUD”</b>.</p></div>
+          <div class="ver rv d2"><h3><span class="chip g">OBD</span>Bản OBD2</h3><p>Đọc từ cảm biến của xe, phản ứng tức thì, chạy cả trong hầm. Chỉnh mục <b>“Hiệu chỉnh tốc độ OBD”</b>.</p></div>
+          <div class="tip rv d3"><b>Cách chỉnh nhanh:</b> chạy đều 60–80 km/h, tăng dần mức bù đến khi HUD bằng taplo. Chỉ chỉnh trong mục cài đặt HUD, đừng chỉnh thêm hiệu chỉnh GPS riêng của WazeMod kẻo bị cộng hai lần.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="capnhat">
+    <div class="wrap">
+      <div class="eyebrow rv">Cập nhật</div>
+      <h2 class="rv">Cập nhật firmware qua Bluetooth</h2>
+      <p class="lead2 rv">Không cần máy tính, không cần tháo HUD. Làm ngay trên điện thoại.</p>
+      <div class="ota-grid">
+        <div class="ota rv">
+          <ul class="pre">
+            <li>Mở trang này bằng <b>Chrome trên Android</b>.</li>
+            <li>Bật Bluetooth và Vị trí. <b>Thoát hẳn WazeMod</b> để HUD rảnh.</li>
+            <li>HUD đang có điện, để điện thoại ở gần.</li>
+          </ul>
+          <div id="s1">
+            <div class="sub-h"><span class="dot">1</span>Chọn firmware</div>
+            <button class="btn main full" id="latest"><span>⬇ Dùng bản mới nhất</span></button>
+            <div class="or">hoặc</div>
+            <label class="file" for="file"><span id="fileLabel">📂 Chọn file .bin trên máy</span></label>
+            <input type="file" id="file" accept=".bin,application/octet-stream">
+            <div class="info" id="fileInfo"></div>
+          </div>
+          <div id="s2">
+            <div class="sub-h"><span class="dot">2</span>Kết nối HUD</div>
+            <button class="btn line full" id="connect">Kết nối WazeHUD</button>
+            <div class="info" id="devInfo"></div>
+          </div>
+          <div id="s3">
+            <div class="sub-h"><span class="dot">3</span>Nạp</div>
+            <button class="btn main full" id="start" disabled>Bắt đầu cập nhật</button>
+            <div class="bar"><div id="bar"></div></div>
+            <div id="status"></div>
+            <div class="info" id="detail"></div>
+            <button class="btn line full" id="cancel" hidden>Hủy</button>
+          </div>
+        </div>
+        <div class="ota-side">
+          <div class="rv d1"><b>Mất bao lâu?</b>Khoảng 1–2 phút. Giữ màn hình điện thoại sáng, không thoát trang.</div>
+          <div class="rv d2"><b>Lỡ mất kết nối giữa chừng?</b>HUD vẫn giữ firmware cũ và chạy bình thường. Bấm Kết nối rồi nạp lại.</div>
+          <div class="rv d3"><b>Báo “firmware cũ”?</b>HUD đời đầu chưa có cập nhật Bluetooth, cần nạp bằng dây USB một lần. Nhắn Zalo để được hỗ trợ.</div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
+<footer>
+  <div class="wrap">
+    <a class="zalo" href="https://zalo.me/0945646999" target="_blank" rel="noopener"><span>Zalo</span>0945 646 999 <small>• Tân An</small></a>
+    <div class="foot">
+      <span>© 2026 WazeHUD · Bảo hành 12 tháng</span>
+      <nav><a href="#tinhnang">Tính năng</a><a href="#huongdan">Hướng dẫn</a><a href="#tocdo">Tốc độ</a><a href="#capnhat">Cập nhật</a></nav>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+(() => {
+  const els = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+  }), { threshold: 0.12 });
+  els.forEach(e => {
+    // Anything already on screen at load shows at once; the rest fades in on scroll.
+    if (e.getBoundingClientRect().top < innerHeight) e.classList.add('in'); else io.observe(e);
+  });
+})();
+
+// Animated HUD demo: approach a right turn, speed up past the limit, then turn.
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hud = document.getElementById('demo'), dist = document.getElementById('dDist'), spd = document.getElementById('dSpd');
+  const lim = document.getElementById('dLim'), street = document.getElementById('dStreet'), arrow = document.getElementById('dArrow');
+  const clock = document.getElementById('dClock'), path = document.getElementById('dPath');
+  const TURN = 'M7 21V11a3 3 0 0 1 3-3h8M14 4l4 4-4 4', STRAIGHT = 'M12 21V4M6 10l6-6 6 6';
+  const scenes = [
+    { d: 350, s: 54, l: 60, st: 'Rẽ phải vào Quốc lộ 1A', p: TURN },
+    { d: 900, s: 72, l: 60, st: 'Đi thẳng trên Quốc lộ 1A', p: STRAIGHT },
+    { d: 600, s: 48, l: 50, st: 'Rẽ trái vào Hùng Vương', p: TURN, flip: true },
+  ];
+  let i = 0, d = scenes[0].d, s = scenes[0].s;
+  const now = new Date(); clock.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  function show(sc) {
+    lim.textContent = sc.l; street.textContent = sc.st;
+    path.setAttribute('d', sc.p);
+    arrow.style.transform = sc.flip ? 'scaleX(-1)' : 'none';
+  }
+  show(scenes[0]);
+  if (reduce) return;
+  setInterval(() => {
+    const sc = scenes[i];
+    d = Math.max(0, d - Math.round(s / 3.6 * 1.6));
+    const target = sc.d > 700 ? sc.l + 9 : sc.s;   // middle scene shows an overspeed
+    s += Math.sign(target - s) * Math.min(3, Math.abs(target - s));
+    dist.textContent = d;
+    spd.textContent = s;
+    hud.classList.toggle('over', s > sc.l);
+    if (d === 0) { i = (i + 1) % scenes.length; d = scenes[i].d; show(scenes[i]); }
+  }, 400);
+})();
+
+// Speed offset explainer
+(() => {
+  const btns = document.querySelectorAll('.src button'), off = document.getElementById('tOff');
+  const offV = document.getElementById('tOffV'), hudV = document.getElementById('tHud'), taplo = document.getElementById('tTaplo');
+  const box = document.getElementById('tHudBox'), hint = document.getElementById('tHint');
+  const TRUE = 80, TAPLO = 86;
+  let base = 80;  // GPS ~ true speed; OBD reads the car sensor, a touch above true
+  function upd() {
+    const o = +off.value, v = base + o;
+    offV.textContent = (o > 0 ? '+' : '') + o + ' km/h';
+    hudV.textContent = v; taplo.textContent = TAPLO;
+    box.classList.toggle('match', v === TAPLO);
+    hint.textContent = v === TAPLO ? '✓ Khớp taplo! Đây là mức bù nên dùng cho xe này.'
+      : v < TAPLO ? `HUD đang thấp hơn taplo ${TAPLO - v} km/h. Kéo sang phải.` : `HUD đang cao hơn taplo ${v - TAPLO} km/h. Kéo sang trái.`;
+  }
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.classList.toggle('on', x === b));
+    base = b.dataset.src === 'obd' ? 82 : TRUE;
+    off.value = 0; upd();
+  }));
+  off.addEventListener('input', upd); upd();
+})();
+</script>
 <script>
 const SVC  = '8a7e00f0-4d6e-4c48-9a9d-484c504c0001';
 const CTRL = '8a7e00f1-4d6e-4c48-9a9d-484c504c0001';
@@ -120,23 +530,23 @@ function loadImage(buf, label) {
 $('file').addEventListener('change', async e => {
   const f = e.target.files[0];
   if (!f) return;
-  $('fileLabel').textContent = '📄 ' + f.name;
+  $('fileLabel').textContent = f.name;
   loadImage(new Uint8Array(await f.arrayBuffer()), 'File trên máy');
 });
 
 $('latest').addEventListener('click', async () => {
   const btn = $('latest');
   btn.disabled = true;
-  btn.textContent = 'Đang tải bản mới nhất...';
+  btn.lastElementChild.textContent = 'Đang tải bản mới nhất...';
   try {
     const res = await fetch(`${LATEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     loadImage(new Uint8Array(await res.arrayBuffer()), 'Bản mới nhất');
-    btn.textContent = image ? '✓ Đã tải bản mới nhất' : '⬇ Dùng bản mới nhất';
+    btn.lastElementChild.textContent = image ? '✓ Đã tải bản mới nhất' : '⬇ Dùng bản mới nhất';
   } catch (e) {
     image = null;
     $('fileInfo').innerHTML = '<span class="err">Không tải được bản mới nhất. Kiểm tra mạng rồi thử lại.</span>';
-    btn.textContent = '⬇ Dùng bản mới nhất';
+    btn.lastElementChild.textContent = '⬇ Dùng bản mới nhất';
     refresh();
   } finally {
     btn.disabled = busy;

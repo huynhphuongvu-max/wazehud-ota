@@ -23,6 +23,7 @@
   label.file { display: block; border: 2px dashed #3a444f; border-radius: 10px; padding: 14px; text-align: center;
                color: #c9d2db; font-size: 15px; }
   input[type=file] { display: none; }
+  .or { text-align: center; color: #6d7782; font-size: 13px; margin: 8px 0; }
   .info { font-size: 13px; color: #9aa6b2; margin-top: 8px; word-break: break-word; }
   .bar { height: 14px; background: #262e37; border-radius: 7px; overflow: hidden; margin: 12px 0 6px; }
   .bar > div { height: 100%; width: 0; background: #3ddc84; transition: width .2s; }
@@ -46,8 +47,10 @@
   </div>
 
   <div class="step" id="s1">
-    <h2><span class="num">1</span>Chọn file firmware (.bin)</h2>
-    <label class="file" for="file" id="fileLabel">📂 Chạm để chọn file .bin</label>
+    <h2><span class="num">1</span>Chọn firmware</h2>
+    <button id="latest">⬇ Dùng bản mới nhất</button>
+    <div class="or">hoặc</div>
+    <label class="file" for="file" id="fileLabel">📂 Chọn file .bin trên máy</label>
     <input type="file" id="file" accept=".bin,application/octet-stream">
     <div class="info" id="fileInfo"></div>
   </div>
@@ -85,6 +88,8 @@ let waiters = [], acked = 0, failure = null, busy = false, cancelled = false, wa
 function setStatus(text, cls = '') { $('status').textContent = text; $('status').className = cls; }
 function refresh() {
   $('start').disabled = busy || !image || !ctrl;
+  $('latest').disabled = busy;
+  $('file').disabled = busy;
   $('s1').classList.toggle('done', !!image);
   $('s2').classList.toggle('done', !!ctrl);
 }
@@ -94,22 +99,48 @@ if (!navigator.bluetooth) {
   $('connect').disabled = true;
 }
 
-$('file').addEventListener('change', async e => {
-  const f = e.target.files[0];
+const LATEST_URL = 'WazeHUD-CYD-app.bin';
+const cstr = (buf, a, b) => new TextDecoder().decode(buf.subarray(a, b)).replace(/\0.*$/s, '');
+
+function loadImage(buf, label) {
+  if (busy) return;  // never swap the image while it is being sent
   image = null;
-  if (f) {
-    const buf = new Uint8Array(await f.arrayBuffer());
-    if (buf.length < 1024 || buf[0] !== 0xE9) {
-      $('fileInfo').innerHTML = '<span class="err">File không phải firmware ESP32 (.bin của app).</span>';
-    } else {
-      image = buf;
-      const desc = new TextDecoder().decode(buf.subarray(48, 80)).replace(/\0.*$/s, '');
-      const proj = new TextDecoder().decode(buf.subarray(80, 112)).replace(/\0.*$/s, '');
-      $('fileLabel').textContent = '📄 ' + f.name;
-      $('fileInfo').textContent = `${(buf.length / 1024).toFixed(0)} KB · ${proj} ${desc}`;
-    }
+  if (buf.length < 1024 || buf[0] !== 0xE9) {
+    $('fileInfo').innerHTML = '<span class="err">File không phải firmware ESP32 (.bin của app).</span>';
+  } else {
+    image = buf;
+    const ver = cstr(buf, 48, 80), proj = cstr(buf, 80, 112);
+    // esp_app_desc_t.app_elf_sha256: differs for every build (the build date field does not).
+    const id = Array.from(buf.subarray(176, 180), x => x.toString(16).padStart(2, '0')).join('');
+    $('fileInfo').textContent = `${label} · ${(buf.length / 1024).toFixed(0)} KB · ${proj} ${ver} · mã ${id}`;
   }
   refresh();
+}
+
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $('fileLabel').textContent = '📄 ' + f.name;
+  loadImage(new Uint8Array(await f.arrayBuffer()), 'File trên máy');
+});
+
+$('latest').addEventListener('click', async () => {
+  const btn = $('latest');
+  btn.disabled = true;
+  btn.textContent = 'Đang tải bản mới nhất...';
+  try {
+    const res = await fetch(`${LATEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    loadImage(new Uint8Array(await res.arrayBuffer()), 'Bản mới nhất');
+    btn.textContent = image ? '✓ Đã tải bản mới nhất' : '⬇ Dùng bản mới nhất';
+  } catch (e) {
+    image = null;
+    $('fileInfo').innerHTML = '<span class="err">Không tải được bản mới nhất. Kiểm tra mạng rồi thử lại.</span>';
+    btn.textContent = '⬇ Dùng bản mới nhất';
+    refresh();
+  } finally {
+    btn.disabled = busy;
+  }
 });
 
 function onNotify(ev) {

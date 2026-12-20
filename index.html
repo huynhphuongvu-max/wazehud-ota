@@ -176,6 +176,16 @@
   .ota { background: var(--paper); border-radius: 24px; border: 1px solid var(--line); padding: 22px; box-shadow: var(--shadow); max-width: 560px; }
   .ota .pre { margin: 0 0 18px; padding: 14px 16px 14px 34px; background: #f5f7fa; border-radius: 14px; color: var(--ink2); font-size: 14px; }
   .ota .pre li + li { margin-top: 4px; }
+  .warn-hud { position: relative; display: flex; gap: 14px; align-items: flex-start; background: linear-gradient(135deg,#fff4d6,#ffe9b0); border: 2px solid var(--amber); border-radius: 18px; padding: 16px 16px 16px 14px; margin: 0 0 14px; color: #4a3300; font-size: 15px; line-height: 1.5; box-shadow: 0 0 0 0 rgba(245,163,0,.5); animation: warnPulse 2.2s ease-out infinite; }
+  .warn-hud .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--amber); color: #fff; display: grid; place-items: center; font-size: 22px; font-weight: 900; animation: warnShake 3s ease-in-out infinite; }
+  .warn-hud h4 { margin: 0 0 6px; font-size: 17px; font-weight: 800; color: #3a2700; letter-spacing: .01em; }
+  .warn-hud p { margin: 0 0 6px; }
+  .warn-hud p:last-child { margin-bottom: 0; }
+  .warn-hud .scr { display: inline-block; background: #0d1726; color: #19c3e6; font-weight: 800; font-size: 13px; padding: 2px 8px; border-radius: 6px; letter-spacing: .04em; white-space: nowrap; }
+  .warn-hud .no { color: var(--red); font-weight: 800; }
+  @keyframes warnPulse { 0% { box-shadow: 0 0 0 0 rgba(245,163,0,.55); } 70% { box-shadow: 0 0 0 12px rgba(245,163,0,0); } 100% { box-shadow: 0 0 0 0 rgba(245,163,0,0); } }
+  @keyframes warnShake { 0%,86%,100% { transform: rotate(0); } 89% { transform: rotate(-12deg); } 92% { transform: rotate(10deg); } 95% { transform: rotate(-6deg); } }
+  @media (prefers-reduced-motion: reduce) { .warn-hud, .warn-hud .ic { animation: none; } }
   .sub-h { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; letter-spacing: .04em; margin: 22px 0 10px; color: var(--ink2); }
   .sub-h .dot { width: 26px; height: 26px; border-radius: 8px; background: #e6eaf0; color: var(--ink2); display: grid; place-items: center; font-size: 13px; transition: background .3s; }
   .done .sub-h .dot { background: var(--green); color: #fff; }
@@ -379,6 +389,15 @@
           </div>
           <div id="s2">
             <div class="sub-h"><span class="dot">2</span>Kết nối HUD</div>
+            <div class="warn-hud" role="note">
+              <div class="ic">!</div>
+              <div>
+                <h4>Tắt hẳn WazeMod trước khi tìm HUD</h4>
+                <p>HUD chỉ kết nối được 1 điện thoại. Còn WazeMod thì Chrome <span class="no">không tìm thấy HUD</span>.</p>
+                <p>Vào <b>Cài đặt → Ứng dụng → WazeMod → Buộc dừng</b>. Vẫn để Bluetooth bật.</p>
+                <p>Nhìn màn hình HUD: <b>hết số km/h</b>, góc trên hiện <span class="scr">● CHỜ BLUETOOTH</span> thì mới bấm nút dưới.</p>
+              </div>
+            </div>
             <button class="btn line full" id="connect">Kết nối WazeHUD</button>
             <div class="info" id="devInfo"></div>
           </div>

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>Cập nhật & kích hoạt WazeHUD</title>
+<meta name="description" content="WazeHUD: màn hình HUD 2.8 inch hiện chỉ đường, biển tốc độ, camera từ cộng đồng Waze. Trang cập nhật firmware và kích hoạt cho khách đã mua WazeHUD.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f9; --paper: #ffffff; --ink: #0d1726; --ink2: #44536a; --muted: #7a889b; --line: #e3e8ef;
+    --blue: #0a84ff; --cyan: #19c3e6; --green: #12b76a; --amber: #f5a300; --red: #ef4444; --yellow: #ffe066;
+    --font: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+    --shadow: 0 1px 2px rgba(13,23,38,.06), 0 8px 24px rgba(13,23,38,.06);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  h1, h2, h3 { margin: 0; line-height: 1.15; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  section { scroll-margin-top: 70px; }
+  .eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .12em; color: var(--blue); text-transform: uppercase; }
+  h2 { font-size: clamp(28px, 4.2vw, 40px); font-weight: 900; letter-spacing: -.02em; margin: 8px 0 14px; }
+  .lead2 { color: var(--ink2); font-size: 17px; max-width: 620px; margin: 0 0 28px; }
+  .mark { background: linear-gradient(transparent 58%, var(--yellow) 58%, var(--yellow) 92%, transparent 92%); padding: 0 .08em; }
+
+  /* reveal on scroll */
+  .rv { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .rv.in { opacity: 1; transform: none; }
+  .rv.d1 { transition-delay: .08s; } .rv.d2 { transition-delay: .16s; } .rv.d3 { transition-delay: .24s; }
+
+  /* Header */
+  header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.85); backdrop-filter: saturate(1.6) blur(12px);
+           border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 62px; }
+  .logo { display: flex; align-items: center; gap: 9px; font-weight: 900; font-size: 21px; text-decoration: none; letter-spacing: -.02em; }
+  .logo i { width: 30px; height: 30px; border-radius: 9px; background: var(--ink); display: grid; place-items: center; }
+  .logo i::after { content: ""; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent;
+                   border-bottom: 13px solid var(--cyan); transform: translateY(-1px); }
+  .logo b { color: var(--blue); }
+  header nav { display: none; gap: 26px; font-size: 15px; font-weight: 600; color: var(--ink2); }
+  header nav a { text-decoration: none; }
+  header nav a:hover { color: var(--blue); }
+  .buy { background: var(--ink); color: #fff; font-weight: 700; font-size: 14px; padding: 9px 16px; border-radius: 999px; text-decoration: none;
+         transition: transform .2s, background .2s; }
+  .buy:hover { background: var(--blue); transform: translateY(-1px); }
+
+  /* Hero */
+  .hero { padding: 40px 0 30px; position: relative; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: -40% -20% auto auto; width: 620px; height: 620px; border-radius: 50%;
+                  background: radial-gradient(circle, rgba(25,195,230,.22), transparent 65%); pointer-events: none; }
+  .hero-grid { display: grid; gap: 34px; position: relative; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 999px;
+           padding: 6px 14px 6px 8px; font-size: 13px; font-weight: 700; color: var(--ink2); box-shadow: var(--shadow); }
+  .badge em { font-style: normal; background: var(--green); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+  .hero h1 { font-size: clamp(36px, 5.6vw, 56px); font-weight: 900; letter-spacing: -.035em; margin: 18px 0 14px; }
+  .hero h1 .blue { color: var(--blue); }
+  .hero p { font-size: 18px; color: var(--ink2); margin: 0 0 26px; max-width: 480px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 52px; padding: 0 22px; border-radius: 14px;
+         font: 700 16px var(--font); text-decoration: none; border: 0; cursor: pointer; transition: transform .15s, box-shadow .2s, background .2s; }
+  .btn:active { transform: scale(.97); }
+  .btn.main { background: var(--blue); color: #fff; box-shadow: 0 8px 20px rgba(10,132,255,.3); }
+  .btn.main:hover { box-shadow: 0 12px 28px rgba(10,132,255,.38); transform: translateY(-2px); }
+  .btn.line { background: var(--paper); color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.line:hover { border-color: var(--ink); }
+  .btn.full { width: 100%; }
+  .btn:disabled { background: #e6eaf0; color: #9aa6b5; box-shadow: none; transform: none; cursor: default; border-color: transparent; }
+  .trust { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 22px; font-size: 14px; color: var(--ink2); font-weight: 600; }
+  .trust span::before { content: "✓"; color: var(--green); font-weight: 900; margin-right: 6px; }
+
+  /* Animated HUD */
+  .stage { position: relative; padding: 18px 0 10px; }
+  .dash { position: relative; border-radius: 28px; padding: 28px 22px 34px; background: linear-gradient(160deg, #1d2633, #0c121b);
+          box-shadow: 0 30px 60px rgba(13,23,38,.25); overflow: hidden; }
+  .dash::before { content: ""; position: absolute; inset: 0; background:
+          repeating-linear-gradient(100deg, transparent 0 46%, rgba(255,255,255,.05) 46% 54%, transparent 54% 100%);
+          background-size: 220% 100%; animation: road 2.4s linear infinite; }
+  @keyframes road { to { background-position: -220% 0; } }
+  .hud { position: relative; margin: 0 auto; max-width: 400px; min-height: 230px; border-radius: 14px; background: #000;
+         border: 6px solid #2a323d; box-shadow: 0 0 0 1px #000, 0 0 50px rgba(25,195,230,.25); display: grid;
+         grid-template-columns: 1.15fr 1fr; grid-template-rows: auto 1fr auto; color: #fff; padding: 12px 14px; gap: 6px 12px; }
+  .hud-top { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 11px; color: #8fa0b3; font-weight: 700; letter-spacing: .06em; }
+  .hud-top .bt { color: #3ddc84; }
+  .hud-nav { display: flex; flex-direction: column; justify-content: center; }
+  .arrow { width: 78px; height: 78px; color: #19c3e6; transition: transform .5s; }
+  .hud-dist { font-weight: 900; font-size: 40px; line-height: 1; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .hud-dist small { font-size: 18px; color: #8fa0b3; margin-left: 3px; }
+  .hud-spd { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sign { width: 74px; height: 74px; border-radius: 50%; background: #fff; border: 8px solid var(--red); color: #111; display: grid;
+          place-items: center; font-weight: 900; font-size: 27px; }
+  .hud.over .sign { animation: pulse .5s ease-in-out infinite alternate; }
+  @keyframes pulse { to { box-shadow: 0 0 0 8px rgba(239,68,68,.45); } }
+  .cur { font-weight: 900; font-size: 46px; line-height: 1; margin-top: 8px; font-variant-numeric: tabular-nums; color: #fff; transition: color .2s; }
+  .hud.over .cur { color: var(--red); }
+  .unit { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #3ddc84; }
+  .hud.over .unit { color: var(--red); }
+  .hud-street { grid-column: 1 / -1; font-size: 14px; color: #c7d2de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid #1d2733; padding-top: 6px; }
+  .hud.over { animation: flash .5s steps(2) infinite; }
+  @keyframes flash { 50% { box-shadow: 0 0 0 1px #000, 0 0 60px rgba(239,68,68,.55); } }
+  .float { position: absolute; background: var(--paper); border-radius: 14px; box-shadow: var(--shadow); padding: 10px 14px; font-size: 13px; font-weight: 700;
+           display: flex; align-items: center; gap: 8px; animation: bob 4s ease-in-out infinite; }
+  .float i { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); }
+  .f1 { left: -6px; top: 0; } .f2 { right: -6px; bottom: -6px; animation-delay: -2s; } .f2 i { background: var(--green); }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+
+  /* Stats strip */
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; margin: 26px 0 0; }
+  .stat { background: var(--paper); padding: 20px 18px; }
+  .stat b { display: block; font-size: 30px; font-weight: 900; letter-spacing: -.03em; }
+  .stat span { font-size: 14px; color: var(--ink2); }
+
+  .block { padding: 64px 0 0; }
+
+  /* Why */
+  .why { display: grid; gap: 14px; }
+  .why article { background: var(--paper); border-radius: 20px; padding: 22px; border: 1px solid var(--line); position: relative; overflow: hidden;
+                 transition: transform .25s, box-shadow .25s; }
+  .why article:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .why article::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c, var(--blue)); }
+  .why h3 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+  .why p { margin: 0; color: var(--ink2); font-size: 15px; }
+
+  /* Compare */
+  .cmp-wrap { background: var(--paper); border-radius: 22px; border: 1px solid var(--line); overflow: hidden; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .cmp th { padding: 16px; text-align: left; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: #fafbfd; }
+  .cmp th.us { color: #fff; background: var(--ink); }
+  .cmp td { padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: top; }
+  .cmp td:first-child { color: var(--ink2); font-weight: 600; width: 34%; }
+  .cmp td.us { background: #f0f7ff; font-weight: 700; }
+  .ok { color: var(--green); } .no { color: var(--red); }
+  .cmp .ok::before { content: "✓ "; font-weight: 900; } .cmp .no::before { content: "✕ "; font-weight: 900; }
+
+  /* Steps */
+  .steps { display: grid; gap: 14px; counter-reset: s; }
+  .steps li { list-style: none; background: var(--paper); border-radius: 20px; padding: 20px 20px 20px 74px; position: relative; border: 1px solid var(--line); }
+  .steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 20px; top: 18px; width: 38px; height: 38px; border-radius: 12px;
+                      background: var(--ink); color: #fff; font-weight: 900; display: grid; place-items: center; font-size: 18px; }
+  .steps li:last-child::before { background: var(--green); }
+  .steps h3 { font-size: 17px; font-weight: 800; }
+  .steps p { margin: 4px 0 0; color: var(--ink2); font-size: 15px; }
+  .obdnote { margin-top: 14px; background: #ecfdf3; border: 1px solid #b7ebcd; border-radius: 16px; padding: 14px 16px; font-size: 15px; color: #0f5132; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 6px; letter-spacing: .04em; }
+  .chip.g { background: var(--green); color: #fff; } .chip.s { background: #dfe5ec; color: var(--ink2); }
+
+  /* Speed explainer */
+  .speed { display: grid; gap: 16px; }
+  .panel { background: var(--paper); border-radius: 22px; border: 1px solid var(--line); padding: 22px; }
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; margin: 6px 0 18px; }
+  .meter { border-radius: 16px; padding: 14px 6px; background: #f5f7fa; }
+  .meter span { display: block; font-size: 12px; font-weight: 800; letter-spacing: .05em; color: var(--muted); text-transform: uppercase; }
+  .meter b { display: block; font-size: 34px; font-weight: 900; letter-spacing: -.03em; font-variant-numeric: tabular-nums; transition: color .2s; }
+  .meter.hud { background: var(--ink); } .meter.hud span { color: #8fa0b3; } .meter.hud b { color: #fff; }
+  .meter.hud.match b { color: #3ddc84; }
+  .slider-row { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+  input[type=range] { flex: 1; accent-color: var(--blue); height: 28px; }
+  .off { min-width: 68px; text-align: right; font-variant-numeric: tabular-nums; color: var(--blue); }
+  .hint { font-size: 14px; color: var(--ink2); margin-top: 10px; min-height: 22px; }
+  .src { display: flex; gap: 8px; margin-bottom: 14px; }
+  .src button { flex: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 10px; font: 700 15px var(--font); cursor: pointer; color: var(--ink2); }
+  .src button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .two { display: grid; gap: 14px; }
+  .ver { border-radius: 20px; padding: 20px; background: var(--paper); border: 1px solid var(--line); }
+  .ver h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .ver p { margin: 0; color: var(--ink2); font-size: 15px; }
+  .tip { background: #fff8e6; border: 1px solid #ffe2a3; border-radius: 18px; padding: 16px 18px; font-size: 15px; color: #6b4b00; }
+  .tip b { color: #4a3300; }
+
+  /* OTA */
+  .ota { background: var(--paper); border-radius: 24px; border: 1px solid var(--line); padding: 22px; box-shadow: var(--shadow); max-width: 560px; }
+  .ota .pre { margin: 0 0 18px; padding: 14px 16px 14px 34px; background: #f5f7fa; border-radius: 14px; color: var(--ink2); font-size: 14px; }
+  .ota .pre li + li { margin-top: 4px; }
+  .warn-hud { position: relative; display: flex; gap: 14px; align-items: flex-start; background: linear-gradient(135deg,#fff4d6,#ffe9b0); border: 2px solid var(--amber); border-radius: 18px; padding: 16px 16px 16px 14px; margin: 0 0 14px; color: #4a3300; font-size: 15px; line-height: 1.5; box-shadow: 0 0 0 0 rgba(245,163,0,.5); animation: warnPulse 2.2s ease-out infinite; }
+  .warn-hud .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--amber); color: #fff; display: grid; place-items: center; font-size: 22px; font-weight: 900; animation: warnShake 3s ease-in-out infinite; }
+  .warn-hud h4 { margin: 0 0 6px; font-size: 17px; font-weight: 800; color: #3a2700; letter-spacing: .01em; }
+  .warn-hud p { margin: 0 0 6px; }
+  .warn-hud p:last-child { margin-bottom: 0; }
+  .warn-hud .scr { display: inline-block; background: #0d1726; color: #19c3e6; font-weight: 800; font-size: 13px; padding: 2px 8px; border-radius: 6px; letter-spacing: .04em; white-space: nowrap; }
+  .warn-hud .no { color: var(--red); font-weight: 800; }
+  @keyframes warnPulse { 0% { box-shadow: 0 0 0 0 rgba(245,163,0,.55); } 70% { box-shadow: 0 0 0 12px rgba(245,163,0,0); } 100% { box-shadow: 0 0 0 0 rgba(245,163,0,0); } }
+  @keyframes warnShake { 0%,86%,100% { transform: rotate(0); } 89% { transform: rotate(-12deg); } 92% { transform: rotate(10deg); } 95% { transform: rotate(-6deg); } }
+  @media (prefers-reduced-motion: reduce) { .warn-hud, .warn-hud .ic { animation: none; } }
+  .sub-h { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; letter-spacing: .04em; margin: 22px 0 10px; color: var(--ink2); }
+  .sub-h .dot { width: 26px; height: 26px; border-radius: 8px; background: #e6eaf0; color: var(--ink2); display: grid; place-items: center; font-size: 13px; transition: background .3s; }
+  .done .sub-h .dot { background: var(--green); color: #fff; }
+  #s1 .sub-h { margin-top: 0; }
+  .or { text-align: center; color: var(--muted); font-size: 13px; margin: 10px 0; }
+  label.file { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px; border-radius: 14px; border: 2px dashed #cdd5df;
+               color: var(--ink2); font-size: 15px; font-weight: 700; cursor: pointer; transition: border-color .2s, background .2s; }
+  label.file:hover { border-color: var(--blue); background: #f5faff; }
+  input[type=file] { display: none; }
+  .info { font-size: 13px; color: var(--muted); margin-top: 8px; word-break: break-word; }
+  .bar { height: 12px; background: #eef1f5; border-radius: 8px; overflow: hidden; margin: 16px 0 8px; }
+  .bar > div { height: 100%; width: 0; border-radius: 8px; transition: width .2s;
+               background: linear-gradient(90deg, var(--blue), var(--cyan), var(--blue)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  #status { font-size: 15px; font-weight: 700; min-height: 22px; }
+  .err { color: var(--red); } .warn { color: #b77900; }
+  #cancel { margin-top: 10px; min-height: 44px; }
+  .ota-side { display: grid; gap: 12px; align-content: start; }
+  .ota-side div { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; font-size: 15px; color: var(--ink2); }
+  .ota-side b { color: var(--ink); display: block; margin-bottom: 2px; }
+
+  /* Footer */
+  footer { margin-top: 72px; background: var(--ink); color: #c7d2de; padding: 40px 0 34px; }
+  footer .wrap { display: grid; gap: 20px; }
+  .zalo { display: flex; align-items: center; justify-content: center; gap: 12px; background: #0068ff; color: #fff; border-radius: 18px; padding: 16px;
+          text-decoration: none; font-weight: 900; font-size: 24px; transition: transform .2s; }
+  .zalo:hover { transform: translateY(-2px); }
+  .zalo span { background: #fff; color: #0068ff; font-size: 15px; font-weight: 900; padding: 3px 10px; border-radius: 8px; }
+  .zalo small { font-size: 15px; font-weight: 600; opacity: .9; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 14px; }
+  .foot nav { display: flex; gap: 18px; } .foot nav a { text-decoration: none; } .foot nav a:hover { color: #fff; }
+
+  @media (min-width: 820px) {
+    header nav { display: flex; }
+    .hero { padding: 64px 0 40px; }
+    .hero-grid { grid-template-columns: 1.05fr 1fr; align-items: center; }
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    .why { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: repeat(4, 1fr); }
+    .steps li { padding: 70px 20px 20px; } .steps li::before { top: 20px; }
+    .speed { grid-template-columns: 1.1fr 1fr; align-items: start; }
+    .ota-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
+  }
+  @media (max-width: 819px) { .ota-side { margin-top: 14px; } .two { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .rv { opacity: 1; transform: none; }
+  }
+
+  /* Features */
+  .feat { display: grid; gap: 14px; }
+  .feat article { background: var(--paper); border-radius: 20px; padding: 20px; border: 1px solid var(--line); transition: transform .25s, box-shadow .25s; }
+  .feat article:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .feat .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; margin-bottom: 12px;
+              background: color-mix(in srgb, var(--c, var(--blue)) 14%, #fff); }
+  .feat h3 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+  .feat p { margin: 0; color: var(--ink2); font-size: 14.5px; }
+  .feat .only { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; color: #fff; background: var(--green); padding: 1px 7px; border-radius: 6px; vertical-align: 2px; }
+  /* Pricing */
+  .plans { display: grid; gap: 18px; }
+  .plan { background: var(--paper); border: 1px solid var(--line); border-radius: 26px; padding: 26px 24px; position: relative; display: flex; flex-direction: column; }
+  .plan.hot { border: 2px solid var(--blue); box-shadow: 0 18px 40px rgba(10,132,255,.16); }
+  .plan .tag { position: absolute; top: -13px; right: 22px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px; letter-spacing: .04em; }
+  .plan h3 { font-size: 20px; font-weight: 800; }
+  .plan .sub { color: var(--ink2); font-size: 14px; margin: 2px 0 12px; }
+  .plan .price { font-size: 46px; font-weight: 900; letter-spacing: -.04em; line-height: 1; }
+  .plan .price small { font-size: 20px; font-weight: 800; margin-left: 2px; }
+  .plan ul { list-style: none; padding: 0; margin: 18px 0 22px; display: grid; gap: 8px; font-size: 15px; color: var(--ink2); flex: 1; }
+  .plan li::before { content: "✓"; color: var(--green); font-weight: 900; margin-right: 8px; }
+  .plan li.plus::before { content: "＋"; color: var(--blue); }
+  .order { margin-top: 22px; background: var(--paper); border: 1px solid var(--line); border-radius: 26px; padding: 24px; box-shadow: var(--shadow); }
+  .order h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .order .sub { color: var(--ink2); font-size: 14px; margin: 0 0 16px; }
+  .fgrid { display: grid; gap: 12px; }
+  .fgrid label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; color: var(--ink2); }
+  .fgrid input, .fgrid textarea { font: 500 16px var(--font); color: var(--ink); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fafbfd; width: 100%; }
+  .fgrid input:focus, .fgrid textarea:focus { outline: none; border-color: var(--blue); background: #fff; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pick label { display: flex; flex-direction: column; gap: 2px; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; font-weight: 800; color: var(--ink); background: #fafbfd; }
+  .pick label span { font-weight: 600; color: var(--ink2); font-size: 13px; }
+  .pick input { display: none; }
+  .pick label:has(input:checked) { border-color: var(--blue); background: #f0f7ff; box-shadow: 0 0 0 3px rgba(10,132,255,.15); }
+  .qty { display: flex; align-items: center; gap: 10px; }
+  .qty button { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: 800 20px var(--font); cursor: pointer; }
+  .qty output { min-width: 32px; text-align: center; font-weight: 900; font-size: 20px; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dashed var(--line); padding-top: 14px; margin-top: 4px; font-weight: 700; color: var(--ink2); }
+  .total b { font-size: 28px; color: var(--ink); font-weight: 900; letter-spacing: -.02em; }
+  .zbtn { background: #0068ff !important; box-shadow: 0 8px 20px rgba(0,104,255,.3) !important; }
+  .orow { display: grid; gap: 10px; }
+  .ferr { color: var(--red); font-size: 14px; font-weight: 700; min-height: 20px; }
+  .done-box { display: none; background: #ecfdf3; border: 1px solid #b7ebcd; border-radius: 16px; padding: 14px 16px; color: #0f5132; font-size: 15px; }
+  .done-box.show { display: block; }
+  .done-box pre { white-space: pre-wrap; font: 500 14px var(--font); background: #fff; border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; color: var(--ink); }
+  .small { font-size: 13px; color: var(--muted); }
+  .owner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: var(--paper); border: 1px solid var(--line);
+           border-radius: 20px; padding: 18px 20px; margin-top: 64px; }
+  .owner b { font-size: 17px; } .owner p { margin: 2px 0 0; color: var(--ink2); font-size: 14px; }
+  /* Activation */
+  .act { margin-top: 14px; border: 2px solid var(--blue); border-radius: 18px; padding: 16px; background: #f0f7ff; }
+  .act h4 { margin: 0 0 6px; font-size: 17px; font-weight: 800; }
+  .act p { margin: 0 0 10px; font-size: 14.5px; color: var(--ink2); }
+  .chipcode { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .chipcode code { flex: 1; background: var(--ink); color: var(--cyan); font: 800 17px ui-monospace, Consolas, monospace; letter-spacing: .04em; white-space: nowrap; padding: 10px 8px; border-radius: 10px; text-align: center; }
+  .chipcode button { min-height: 44px; padding: 0 14px; font-size: 14px; }
+  .act textarea { width: 100%; min-height: 84px; font: 600 14px ui-monospace, Consolas, monospace; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; resize: vertical; }
+  .act .row { display: grid; gap: 8px; margin-top: 10px; }
+  .actok { margin-top: 10px; font-size: 14px; color: #0f5132; background: #ecfdf3; border-radius: 12px; padding: 8px 12px; font-weight: 700; }
+  @media (min-width: 820px) {
+    .feat { grid-template-columns: repeat(3, 1fr); }
+    .plans { grid-template-columns: 1fr 1fr; }
+    .fgrid.two-col { grid-template-columns: 1fr 1fr; }
+    .fgrid .wide { grid-column: 1 / -1; }
+    .orow { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="../"><i></i>Waze<b>HUD</b></a>
+    <nav><a href="../#tinhnang">Tính năng</a><a href="../#banggia">Bảng giá</a><a href="../#huongdan">Hướng dẫn</a></nav>
+    <a class="buy" href="../#dathang">Đặt hàng</a>
+  </div>
+</header>
+
+<main id="top">
+<section class="block" id="capnhat" style="padding-top:36px">
+    <div class="wrap">
+      <div class="eyebrow rv">Dành cho khách đã mua</div>
+      <h1 class="rv" style="font-size:clamp(28px,4.2vw,40px);font-weight:900;letter-spacing:-.02em;margin:8px 0 14px">Cập nhật và kích hoạt WazeHUD</h1>
+      <p class="lead2 rv">Không cần máy tính, không cần tháo HUD. Làm ngay trên điện thoại.</p>
+      <div class="ota-grid">
+        <div class="ota rv">
+          <ul class="pre">
+            <li>Mở trang này bằng <b>Chrome trên Android</b>.</li>
+            <li>Bật Bluetooth và Vị trí. <b>Thoát hẳn WazeMod</b> để HUD rảnh.</li>
+            <li>HUD đang có điện, để điện thoại ở gần.</li>
+          </ul>
+          <div id="s1">
+            <div class="sub-h"><span class="dot">1</span>Chọn firmware</div>
+            <button class="btn main full" id="latest"><span>⬇ Dùng bản mới nhất</span></button>
+            <div class="or">hoặc</div>
+            <label class="file" for="file"><span id="fileLabel">📂 Chọn file .bin trên máy</span></label>
+            <input type="file" id="file" accept=".bin,application/octet-stream">
+            <div class="info" id="fileInfo"></div>
+          </div>
+          <div id="s2">
+            <div class="sub-h"><span class="dot">2</span>Kết nối HUD</div>
+            <div class="warn-hud" role="note">
+              <div class="ic">!</div>
+              <div>
+                <h4>Tắt hẳn WazeMod trước khi tìm HUD</h4>
+                <p>HUD chỉ kết nối được 1 điện thoại. Còn WazeMod thì Chrome <span class="no">không tìm thấy HUD</span>.</p>
+                <p>Vào <b>Cài đặt → Ứng dụng → WazeMod → Buộc dừng</b>. Vẫn để Bluetooth bật.</p>
+                <p>Nhìn màn hình HUD: <b>hết số km/h</b>, góc trên hiện <span class="scr">● CHỜ BLUETOOTH</span> thì mới bấm nút dưới.</p>
+              </div>
+            </div>
+            <button class="btn line full" id="connect">Kết nối WazeHUD</button>
+            <div class="info" id="devInfo"></div>
+            <div class="act" id="act" hidden>
+              <h4>🔒 HUD này chưa kích hoạt</h4>
+              <p>Gửi <b>mã mạch</b> dưới đây qua Zalo 0945 646 999 để nhận mã kích hoạt, rồi dán vào ô bên dưới.</p>
+              <div class="chipcode"><code id="chipCode">----</code><button class="btn line" type="button" id="copyChip">Chép</button></div>
+              <a class="btn line full" href="https://zalo.me/0945646999" target="_blank" rel="noopener">Mở Zalo gửi mã mạch</a>
+              <div class="row">
+                <textarea id="actCode" placeholder="Dán mã kích hoạt vào đây"></textarea>
+                <button class="btn main full" type="button" id="actBtn">Kích hoạt</button>
+                <div class="info" id="actInfo"></div>
+              </div>
+            </div>
+            <div class="actok" id="actOk" hidden></div>
+          </div>
+          <div id="s3">
+            <div class="sub-h"><span class="dot">3</span>Nạp</div>
+            <button class="btn main full" id="start" disabled>Bắt đầu cập nhật</button>
+            <div class="bar"><div id="bar"></div></div>
+            <div id="status"></div>
+            <div class="info" id="detail"></div>
+            <button class="btn line full" id="cancel" hidden>Hủy</button>
+          </div>
+        </div>
+        <div class="ota-side">
+          <div class="rv d1"><b>Mất bao lâu?</b>Khoảng 1–2 phút. Giữ màn hình điện thoại sáng, không thoát trang.</div>
+          <div class="rv d2"><b>Lỡ mất kết nối giữa chừng?</b>HUD vẫn giữ firmware cũ và chạy bình thường. Bấm Kết nối rồi nạp lại.</div>
+          <div class="rv d3"><b>HUD báo “Chưa kích hoạt”?</b>Bấm Kết nối WazeHUD, trang sẽ hiện mã mạch. Gửi mã đó qua Zalo để nhận mã kích hoạt, dán vào là xong. HUD tự khởi động lại.</div>
+          <div class="rv d3"><b>Báo “firmware cũ”?</b>HUD đời đầu chưa có cập nhật Bluetooth, cần nạp bằng dây USB một lần. Nhắn Zalo để được hỗ trợ.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a class="zalo" href="https://zalo.me/0945646999" target="_blank" rel="noopener"><span>Zalo</span>0945 646 999 <small>• Tân An</small></a>
+    <div class="foot">
+      <span>© 2026 WazeHUD · Bảo hành 12 tháng</span>
+      <nav><a href="../#tinhnang">Tính năng</a><a href="../#banggia">Bảng giá</a><a href="../#huongdan">Hướng dẫn</a></nav>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Scroll reveal
+(() => {
+  const els = document.querySelectorAll('.rv');
+  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+  }), { threshold: 0.12 });
+  els.forEach(e => {
+    // Anything already on screen at load shows at once; the rest fades in on scroll.
+    if (e.getBoundingClientRect().top < innerHeight) e.classList.add('in'); else io.observe(e);
+  });
+})();
+
+</script>
+
+<script>
+const SVC  = '8a7e00f0-4d6e-4c48-9a9d-484c504c0001';
+const CTRL = '8a7e00f1-4d6e-4c48-9a9d-484c504c0001';
+const DATA = '8a7e00f2-4d6e-4c48-9a9d-484c504c0001';
+const ERR = {
+  1: 'HUD đang bận, thử lại sau vài giây.', 2: 'Kích thước file không hợp lệ.', 3: 'HUD không có vùng nhớ cập nhật.',
+  4: 'Xóa bộ nhớ thất bại.', 5: 'File này không phải firmware của WazeHUD.', 6: 'Ghi bộ nhớ thất bại.',
+  7: 'Quá 20 giây không nhận được dữ liệu.', 8: 'File gửi bị thiếu.', 9: 'File hỏng: kiểm tra không khớp.',
+  10: 'Không đặt được bản mới để khởi động.', 11: 'Đã hủy.', 12: 'Mất kết nối Bluetooth.', 13: 'Dữ liệu đến quá nhanh.'
+};
+const $ = id => document.getElementById(id);
+let image = null, device = null, ctrl = null, data = null;
+let waiters = [], acked = 0, failure = null, busy = false, cancelled = false, wakeLock = null;
+
+function setStatus(text, cls = '') { $('status').textContent = text; $('status').className = cls; }
+function refresh() {
+  $('start').disabled = busy || !image || !ctrl;
+  $('latest').disabled = busy;
+  $('file').disabled = busy;
+  $('s1').classList.toggle('done', !!image);
+  $('s2').classList.toggle('done', !!ctrl);
+}
+
+if (!navigator.bluetooth) {
+  setStatus('Trình duyệt này không hỗ trợ Bluetooth. Hãy mở trang bằng Chrome trên Android.', 'err');
+  $('connect').disabled = true;
+}
+
+const LATEST_URL = '../WazeHUD-CYD-app.bin';
+const cstr = (buf, a, b) => new TextDecoder().decode(buf.subarray(a, b)).replace(/\0.*$/s, '');
+
+function loadImage(buf, label) {
+  if (busy) return;  // never swap the image while it is being sent
+  image = null;
+  if (buf.length < 1024 || buf[0] !== 0xE9) {
+    $('fileInfo').innerHTML = '<span class="err">File không phải firmware ESP32 (.bin của app).</span>';
+  } else {
+    image = buf;
+    const ver = cstr(buf, 48, 80), proj = cstr(buf, 80, 112);
+    // esp_app_desc_t.app_elf_sha256: differs for every build (the build date field does not).
+    const id = Array.from(buf.subarray(176, 180), x => x.toString(16).padStart(2, '0')).join('');
+    $('fileInfo').textContent = `${label} · ${(buf.length / 1024).toFixed(0)} KB · ${proj} ${ver} · mã ${id}`;
+  }
+  refresh();
+}
+
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $('fileLabel').textContent = f.name;
+  loadImage(new Uint8Array(await f.arrayBuffer()), 'File trên máy');
+});
+
+$('latest').addEventListener('click', async () => {
+  const btn = $('latest');
+  btn.disabled = true;
+  btn.lastElementChild.textContent = 'Đang tải bản mới nhất...';
+  try {
+    const res = await fetch(`${LATEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    loadImage(new Uint8Array(await res.arrayBuffer()), 'Bản mới nhất');
+    btn.lastElementChild.textContent = image ? '✓ Đã tải bản mới nhất' : '⬇ Dùng bản mới nhất';
+  } catch (e) {
+    image = null;
+    $('fileInfo').innerHTML = '<span class="err">Không tải được bản mới nhất. Kiểm tra mạng rồi thử lại.</span>';
+    btn.lastElementChild.textContent = '⬇ Dùng bản mới nhất';
+    refresh();
+  } finally {
+    btn.disabled = busy;
+  }
+});
+
+function onNotify(ev) {
+  const v = new Uint8Array(ev.target.value.buffer);
+  if (v[0] === 0x83 && v.length >= 5) {
+    acked = v[1] | (v[2] << 8) | (v[3] << 16) | (v[4] << 24) >>> 0;
+  } else if (v[0] === 0x84) {
+    failure = v[1];
+  }
+  const keep = [];
+  for (const w of waiters) { if (w.code === v[0]) w.resolve(v[0] === 0x91 ? v : v[1]); else keep.push(w); }
+  waiters = keep;
+}
+function waitFor(code, ms) {
+  return new Promise((resolve, reject) => {
+    const w = { code, resolve };
+    waiters.push(w);
+    setTimeout(() => { waiters = waiters.filter(x => x !== w); reject(new Error('timeout')); }, ms);
+  });
+}
+
+$('connect').addEventListener('click', async () => {
+  try {
+    setStatus('Đang tìm HUD...');
+    device = await navigator.bluetooth.requestDevice({ filters: [{ name: 'WazeHUD' }], optionalServices: [SVC] });
+    device.addEventListener('gattserverdisconnected', () => {
+      ctrl = data = null;
+      $('devInfo').textContent = 'Đã ngắt kết nối.';
+      $('act').hidden = true;
+      if (busy) failure = failure ?? 12;
+      refresh();
+    });
+    const server = await device.gatt.connect();
+    const svc = await server.getPrimaryService(SVC);
+    ctrl = await svc.getCharacteristic(CTRL);
+    data = await svc.getCharacteristic(DATA);
+    ctrl.addEventListener('characteristicvaluechanged', onNotify);
+    await ctrl.startNotifications();
+    $('devInfo').textContent = '✅ Đã kết nối ' + (device.name || 'WazeHUD');
+    setStatus('');
+    await checkLicense();
+  } catch (e) {
+    ctrl = data = null;
+    const msg = String(e && e.message || e);
+    if (/No Services|service/i.test(msg)) setStatus('HUD đang chạy firmware cũ, chưa có cập nhật Bluetooth. Cần nạp bằng dây USB một lần.', 'err');
+    else if (!/cancel/i.test(msg)) setStatus('Không kết nối được: ' + msg, 'err');
+    else setStatus('');
+  }
+  refresh();
+});
+
+
+// Activation: firmware with per-board activation answers 0x11 with 91 <activated> <MAC>.
+function b32decode(text) {
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', clean = text.toUpperCase().replace(/[^A-Z2-7]/g, '');
+  let bits = 0, val = 0; const out = [];
+  for (const ch of clean) { val = (val << 5) | A.indexOf(ch); bits += 5; if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; } }
+  return new Uint8Array(out);
+}
+async function checkLicense() {
+  $('act').hidden = true; $('actOk').hidden = true;
+  try {
+    const reply = waitFor(0x91, 3000);
+    await ctrl.writeValueWithResponse(new Uint8Array([0x11]));
+    const v = await reply;
+    const chip = Array.from(v.subarray(2, 8), x => x.toString(16).padStart(2, '0').toUpperCase()).join('').replace(/(.{4})(?=.)/g, '$1-');
+    $('chipCode').textContent = chip;
+    if (v[1]) { $('actOk').textContent = '✓ HUD đã kích hoạt · mã mạch ' + chip; $('actOk').hidden = false; }
+    else $('act').hidden = false;
+  } catch (_) { /* firmware before activation existed */ }
+}
+$('copyChip').addEventListener('click', async () => {
+  const t = $('chipCode').textContent;
+  try { await navigator.clipboard.writeText(t); $('copyChip').textContent = 'Đã chép'; } catch (_) {}
+});
+$('actBtn').addEventListener('click', async () => {
+  const sig = b32decode($('actCode').value);
+  if (sig.length !== 64) { $('actInfo').innerHTML = '<span class="err">Mã kích hoạt chưa đủ. Dán lại nguyên mã nhận qua Zalo.</span>'; return; }
+  if (!ctrl) { $('actInfo').innerHTML = '<span class="err">Bấm Kết nối WazeHUD trước.</span>'; return; }
+  $('actBtn').disabled = true;
+  try {
+    const reply = waitFor(0x90, 5000);
+    const frame = new Uint8Array(65); frame[0] = 0x10; frame.set(sig, 1);
+    await ctrl.writeValueWithResponse(frame);
+    const code = await reply;
+    if (code === 0) {
+      $('act').hidden = true;
+      $('actOk').textContent = '✅ Kích hoạt thành công! HUD đang khởi động lại, mở lại WazeMod là dùng được.';
+      $('actOk').hidden = false;
+    } else $('actInfo').innerHTML = '<span class="err">Mã kích hoạt không đúng với HUD này. Kiểm tra lại mã mạch đã gửi.</span>';
+  } catch (e) {
+    $('actInfo').innerHTML = '<span class="err">HUD không phản hồi. Bấm Kết nối lại rồi thử.</span>';
+  } finally { $('actBtn').disabled = false; }
+});
+
+$('cancel').addEventListener('click', async () => {
+  cancelled = true;
+  try { await ctrl.writeValueWithResponse(new Uint8Array([3])); } catch (_) {}
+});
+
+async function sendChunk(bytes) {
+  if (data.writeValueWithoutResponse) return data.writeValueWithoutResponse(bytes);
+  return data.writeValue(bytes);
+}
+
+$('start').addEventListener('click', async () => {
+  busy = true; cancelled = false; failure = null; acked = 0;
+  $('cancel').hidden = false;
+  refresh();
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (_) {}
+  const size = image.length;
+  const t0 = performance.now();
+  try {
+    setStatus('HUD đang xóa bộ nhớ cũ (khoảng 10–30 giây)...', 'warn');
+    $('bar').style.width = '0%';
+    const begin = new Uint8Array([1, size & 255, (size >> 8) & 255, (size >> 16) & 255, (size >>> 24) & 255]);
+    const ready = waitFor(0x81, 90000);
+    await ctrl.writeValueWithResponse(begin);
+    const code = await ready;
+    if (code !== 0) throw new Error(ERR[code] || ('Lỗi ' + code));
+
+    setStatus('Đang nạp...', '');
+    let chunk = 240, sent = 0;
+    const WINDOW = 48 * 1024;
+    while (sent < size) {
+      if (cancelled) throw new Error(ERR[11]);
+      if (failure !== null) throw new Error(ERR[failure] || ('Lỗi ' + failure));
+      if (sent - acked > WINDOW) { await new Promise(r => setTimeout(r, 20)); continue; }
+      const part = image.subarray(sent, Math.min(size, sent + chunk));
+      try {
+        await sendChunk(part);
+      } catch (e) {
+        if (sent === 0 && chunk > 20) { chunk = chunk > 180 ? 180 : 20; continue; }  // smaller MTU
+        throw e;
+      }
+      sent += part.length;
+      const pct = Math.floor(sent * 100 / size);
+      $('bar').style.width = pct + '%';
+      const secs = (performance.now() - t0) / 1000;
+      $('detail').textContent = `${pct}% · ${(sent / 1024).toFixed(0)}/${(size / 1024).toFixed(0)} KB · ${(sent / 1024 / secs).toFixed(1)} KB/s`;
+      setStatus('Đang nạp: ' + pct + '%');
+    }
+
+    setStatus('HUD đang kiểm tra file...', 'warn');
+    const finished = waitFor(0x82, 60000);
+    await ctrl.writeValueWithResponse(new Uint8Array([2]));
+    const fin = await finished;
+    if (fin !== 0) throw new Error(ERR[fin] || ('Lỗi ' + fin));
+    $('bar').style.width = '100%';
+    setStatus('✅ Cập nhật thành công! HUD đang khởi động lại.', 'ok');
+    $('detail').textContent = `Xong trong ${Math.round((performance.now() - t0) / 1000)} giây. Mở lại WazeMod để dùng.`;
+  } catch (e) {
+    const msg = e.message === 'timeout' ? 'HUD không phản hồi.' : (failure !== null ? (ERR[failure] || e.message) : e.message);
+    setStatus('❌ ' + msg, 'err');
+    $('detail').textContent = 'HUD vẫn giữ firmware cũ. Có thể bấm Kết nối rồi thử lại.';
+  } finally {
+    busy = false;
+    $('cancel').hidden = true;
+    try { await wakeLock?.release(); } catch (_) {}
+    refresh();
+  }
+});
+</script>
+</body>
+</html>

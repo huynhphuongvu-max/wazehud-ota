@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
 <title>WazeHUD – Màn hình HUD đặt taplo</title>
-<meta name="description" content="WazeHUD: màn hình HUD 2.8 inch hiện chỉ đường, biển tốc độ, camera từ cộng đồng Waze. Hướng dẫn sử dụng và cập nhật firmware qua Bluetooth.">
+<meta name="description" content="WazeHUD: màn hình HUD 2.8 inch hiện chỉ đường, biển tốc độ, camera từ cộng đồng Waze. Bản GPS 599.000đ, bản OBD2 899.000đ, bảo hành 12 tháng. Đặt hàng qua Zalo 0945 646 999.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -234,6 +234,72 @@
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .rv { opacity: 1; transform: none; }
   }
+
+  /* Features */
+  .feat { display: grid; gap: 14px; }
+  .feat article { background: var(--paper); border-radius: 20px; padding: 20px; border: 1px solid var(--line); transition: transform .25s, box-shadow .25s; }
+  .feat article:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .feat .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; margin-bottom: 12px;
+              background: color-mix(in srgb, var(--c, var(--blue)) 14%, #fff); }
+  .feat h3 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+  .feat p { margin: 0; color: var(--ink2); font-size: 14.5px; }
+  .feat .only { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; color: #fff; background: var(--green); padding: 1px 7px; border-radius: 6px; vertical-align: 2px; }
+  /* Pricing */
+  .plans { display: grid; gap: 18px; }
+  .plan { background: var(--paper); border: 1px solid var(--line); border-radius: 26px; padding: 26px 24px; position: relative; display: flex; flex-direction: column; }
+  .plan.hot { border: 2px solid var(--blue); box-shadow: 0 18px 40px rgba(10,132,255,.16); }
+  .plan .tag { position: absolute; top: -13px; right: 22px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 800; padding: 5px 12px; border-radius: 999px; letter-spacing: .04em; }
+  .plan h3 { font-size: 20px; font-weight: 800; }
+  .plan .sub { color: var(--ink2); font-size: 14px; margin: 2px 0 12px; }
+  .plan .price { font-size: 46px; font-weight: 900; letter-spacing: -.04em; line-height: 1; }
+  .plan .price small { font-size: 20px; font-weight: 800; margin-left: 2px; }
+  .plan ul { list-style: none; padding: 0; margin: 18px 0 22px; display: grid; gap: 8px; font-size: 15px; color: var(--ink2); flex: 1; }
+  .plan li::before { content: "✓"; color: var(--green); font-weight: 900; margin-right: 8px; }
+  .plan li.plus::before { content: "＋"; color: var(--blue); }
+  .order { margin-top: 22px; background: var(--paper); border: 1px solid var(--line); border-radius: 26px; padding: 24px; box-shadow: var(--shadow); }
+  .order h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .order .sub { color: var(--ink2); font-size: 14px; margin: 0 0 16px; }
+  .fgrid { display: grid; gap: 12px; }
+  .fgrid label { display: grid; gap: 6px; font-size: 14px; font-weight: 700; color: var(--ink2); }
+  .fgrid input, .fgrid textarea { font: 500 16px var(--font); color: var(--ink); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fafbfd; width: 100%; }
+  .fgrid input:focus, .fgrid textarea:focus { outline: none; border-color: var(--blue); background: #fff; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pick label { display: flex; flex-direction: column; gap: 2px; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; font-weight: 800; color: var(--ink); background: #fafbfd; }
+  .pick label span { font-weight: 600; color: var(--ink2); font-size: 13px; }
+  .pick input { display: none; }
+  .pick label:has(input:checked) { border-color: var(--blue); background: #f0f7ff; box-shadow: 0 0 0 3px rgba(10,132,255,.15); }
+  .qty { display: flex; align-items: center; gap: 10px; }
+  .qty button { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: 800 20px var(--font); cursor: pointer; }
+  .qty output { min-width: 32px; text-align: center; font-weight: 900; font-size: 20px; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px dashed var(--line); padding-top: 14px; margin-top: 4px; font-weight: 700; color: var(--ink2); }
+  .total b { font-size: 28px; color: var(--ink); font-weight: 900; letter-spacing: -.02em; }
+  .zbtn { background: #0068ff !important; box-shadow: 0 8px 20px rgba(0,104,255,.3) !important; }
+  .orow { display: grid; gap: 10px; }
+  .ferr { color: var(--red); font-size: 14px; font-weight: 700; min-height: 20px; }
+  .done-box { display: none; background: #ecfdf3; border: 1px solid #b7ebcd; border-radius: 16px; padding: 14px 16px; color: #0f5132; font-size: 15px; }
+  .done-box.show { display: block; }
+  .done-box pre { white-space: pre-wrap; font: 500 14px var(--font); background: #fff; border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; color: var(--ink); }
+  .small { font-size: 13px; color: var(--muted); }
+  .owner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: var(--paper); border: 1px solid var(--line);
+           border-radius: 20px; padding: 18px 20px; margin-top: 64px; }
+  .owner b { font-size: 17px; } .owner p { margin: 2px 0 0; color: var(--ink2); font-size: 14px; }
+  /* Activation */
+  .act { margin-top: 14px; border: 2px solid var(--blue); border-radius: 18px; padding: 16px; background: #f0f7ff; }
+  .act h4 { margin: 0 0 6px; font-size: 17px; font-weight: 800; }
+  .act p { margin: 0 0 10px; font-size: 14.5px; color: var(--ink2); }
+  .chipcode { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .chipcode code { flex: 1; background: var(--ink); color: var(--cyan); font: 800 17px ui-monospace, Consolas, monospace; letter-spacing: .04em; white-space: nowrap; padding: 10px 8px; border-radius: 10px; text-align: center; }
+  .chipcode button { min-height: 44px; padding: 0 14px; font-size: 14px; }
+  .act textarea { width: 100%; min-height: 84px; font: 600 14px ui-monospace, Consolas, monospace; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; resize: vertical; }
+  .act .row { display: grid; gap: 8px; margin-top: 10px; }
+  .actok { margin-top: 10px; font-size: 14px; color: #0f5132; background: #ecfdf3; border-radius: 12px; padding: 8px 12px; font-weight: 700; }
+  @media (min-width: 820px) {
+    .feat { grid-template-columns: repeat(3, 1fr); }
+    .plans { grid-template-columns: 1fr 1fr; }
+    .fgrid.two-col { grid-template-columns: 1fr 1fr; }
+    .fgrid .wide { grid-column: 1 / -1; }
+    .orow { grid-template-columns: 1fr 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -241,8 +307,8 @@
 <header>
   <div class="wrap">
     <a class="logo" href="#top"><i></i>Waze<b>HUD</b></a>
-    <nav><a href="#tinhnang">Tính năng</a><a href="#huongdan">Hướng dẫn</a><a href="#tocdo">Tốc độ</a><a href="#capnhat">Cập nhật</a></nav>
-    <a class="buy" href="https://zalo.me/0945646999" target="_blank" rel="noopener">Mua ngay</a>
+    <nav><a href="#tinhnang">Tính năng</a><a href="#banggia">Bảng giá</a><a href="#huongdan">Hướng dẫn</a><a href="#tocdo">Tốc độ</a></nav>
+    <a class="buy" href="#dathang">Đặt hàng</a>
   </div>
 </header>
 
@@ -250,12 +316,12 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="badge rv"><em>MỚI</em>Cập nhật firmware qua Bluetooth</span>
+        <span class="badge rv"><em>MỚI</em>Bản OBD2 đọc tốc độ thật từ xe</span>
         <h1 class="rv d1">Đường đi hiện <span class="blue">ngay trước mắt</span>, khỏi cúi nhìn điện thoại</h1>
         <p class="rv d2">Màn hình 2.8 inch đặt taplo, nhận dẫn đường và cảnh báo từ <span class="mark">cộng đồng Waze</span>. Cắm nguồn là chạy.</p>
         <div class="ctas rv d3">
-          <a class="btn main" href="#capnhat">Cập nhật firmware</a>
-          <a class="btn line" href="#huongdan">Hướng dẫn sử dụng</a>
+          <a class="btn main" href="#dathang">Đặt hàng ngay</a>
+          <a class="btn line" href="#tinhnang">Xem tính năng</a>
         </div>
         <div class="trust rv d3"><span>Bảo hành 12 tháng</span><span>Không phí hàng tháng</span><span>Hỗ trợ qua Zalo</span></div>
       </div>
@@ -283,10 +349,10 @@
 
     <div class="wrap">
       <div class="stats rv">
-        <div class="stat"><b>0đ</b><span>phí hàng tháng</span></div>
+        <div class="stat"><b>599k</b><span>bản GPS</span></div>
+        <div class="stat"><b>899k</b><span>bản OBD2, kèm cục OBD2</span></div>
         <div class="stat"><b>12 tháng</b><span>bảo hành</span></div>
-        <div class="stat"><b>~1 phút</b><span>cập nhật qua Bluetooth</span></div>
-        <div class="stat"><b>−5…+15</b><span>km/h chỉnh cho khớp taplo</span></div>
+        <div class="stat"><b>0đ</b><span>phí hàng tháng</span></div>
       </div>
     </div>
   </section>
@@ -295,12 +361,20 @@
     <div class="wrap">
       <div class="eyebrow rv">Tính năng</div>
       <h2 class="rv">Biết trước mọi thứ trên đường</h2>
-      <p class="lead2 rv">Dữ liệu lấy từ Waze, nơi tài xế báo kẹt xe, camera, CSGT liên tục. HUD chỉ hiện điều cần thấy, đúng lúc.</p>
-      <div class="why">
-        <article class="rv" style="--c: var(--red)"><h3>Biển tốc độ và báo quá tốc độ</h3><p>Biển giới hạn hiện ngay theo đoạn đường. Chạy quá thì số chuyển đỏ, nháy và đọc cảnh báo tiếng Việt.</p></article>
-        <article class="rv d1" style="--c: var(--amber)"><h3>Camera, CSGT, tai nạn</h3><p>Do tài xế Waze báo, cập nhật từng phút. Có đếm ngược khoảng cách tới điểm cảnh báo.</p></article>
-        <article class="rv" style="--c: var(--blue)"><h3>Mũi tên rẽ và gợi ý làn</h3><p>Hướng rẽ, khoảng cách, tên đường sắp vào. Có chế độ lật gương để chiếu lên kính lái.</p></article>
-        <article class="rv d1" style="--c: var(--green)"><h3>Né kẹt xe theo thời gian thực</h3><p>Waze biết đường nào đang kẹt và tự đổi tuyến, HUD đi theo ngay.</p></article>
+      <p class="lead2 rv">Dữ liệu lấy thẳng từ Waze, nơi tài xế báo kẹt xe, camera, CSGT liên tục. HUD chỉ hiện điều cần thấy, đúng lúc, và đọc bằng tiếng Việt.</p>
+      <div class="feat">
+        <article class="rv" style="--c: var(--blue)"><div class="ic">↱</div><h3>Chỉ đường từng ngã rẽ</h3><p>Mũi tên rẽ, khoảng cách đếm ngược, tên đường sắp vào. Có chế độ lật gương để chiếu lên kính lái.</p></article>
+        <article class="rv d1" style="--c: var(--red)"><div class="ic">⛔</div><h3>Biển tốc độ, báo quá tốc độ</h3><p>Biển giới hạn đổi theo từng đoạn đường. Chạy quá thì số chuyển đỏ, viền màn hình nháy đỏ và có giọng nhắc.</p></article>
+        <article class="rv d2" style="--c: var(--amber)"><div class="ic">📷</div><h3>Camera, CSGT, đèn đỏ</h3><p>Cảnh báo camera phạt nguội, chốt CSGT, camera đèn đỏ do tài xế Waze báo, kèm khoảng cách tới điểm.</p></article>
+        <article class="rv" style="--c: var(--amber)"><div class="ic">⚠️</div><h3>Tai nạn, ổ gà, xe đậu, công trình</h3><p>Báo trước nguy hiểm trên đường: tai nạn, ổ gà, xe dừng, công trình, đường cấm, đường sắt, trạm thu phí.</p></article>
+        <article class="rv d1" style="--c: var(--green)"><div class="ic">🚦</div><h3>Né kẹt xe thời gian thực</h3><p>Waze biết đường nào đang kẹt và tự đổi tuyến. HUD đi theo ngay, không phải nhìn điện thoại.</p></article>
+        <article class="rv d2" style="--c: var(--blue)"><div class="ic">🔊</div><h3>Giọng nói tiếng Việt</h3><p>Loa gắn sẵn đọc cảnh báo tiếng Việt. Chỉnh âm lượng 10 mức, hoặc chuyển sang tiếng bíp gọn.</p></article>
+        <article class="rv" style="--c: var(--cyan)"><div class="ic">🐢</div><h3>Nhắc giảm tốc sớm</h3><p>Sắp vào đoạn tốc độ thấp hơn, HUD tính điểm cần bắt đầu giảm tốc và nhắc trước.</p></article>
+        <article class="rv d1" style="--c: var(--green)"><div class="ic">🚗</div><h3>Tốc độ thật từ xe <span class="only">OBD2</span></h3><p>Đọc tốc độ từ ECU qua cổng OBD2, hiện chữ KM/H OBD. Mất OBD2 thì tự chuyển về GPS.</p></article>
+        <article class="rv d2" style="--c: var(--red)"><div class="ic">🛠️</div><h3>Cảnh báo xe <span class="only">OBD2</span></h3><p>Báo đèn check engine, động cơ quá nóng, ắc quy yếu, sạc yếu hoặc quá áp.</p></article>
+        <article class="rv" style="--c: var(--blue)"><div class="ic">🎯</div><h3>Chỉnh cho khớp taplo</h3><p>Bù tốc độ −5 đến +15 km/h cho cả GPS và OBD2. Chỉnh bù khoảng cách cảnh báo camera.</p></article>
+        <article class="rv d1" style="--c: var(--cyan)"><div class="ic">🔌</div><h3>Cắm nguồn là chạy</h3><p>Cắm USB trên xe, tự kết nối lại với WazeMod mỗi lần lên xe. Có đồng hồ khi không dẫn đường.</p></article>
+        <article class="rv d2" style="--c: var(--green)"><div class="ic">⬆️</div><h3>Cập nhật miễn phí</h3><p>Có bản mới, cập nhật ngay trên điện thoại qua Bluetooth trong khoảng 1 phút. Không phí hàng tháng.</p></article>
       </div>
     </div>
   </section>
@@ -322,6 +396,68 @@
           </tbody>
         </table>
       </div>
+    </div>
+  </section>
+
+
+  <section class="block" id="banggia">
+    <div class="wrap">
+      <div class="eyebrow rv">Bảng giá</div>
+      <h2 class="rv">Chọn bản phù hợp với xe bạn</h2>
+      <p class="lead2 rv">Mua một lần, không phí hàng tháng. Cả hai bản đều cần điện thoại Android cài WazeMod.</p>
+      <div class="plans">
+        <div class="plan rv">
+          <h3>Bản GPS</h3>
+          <div class="sub">Tốc độ lấy từ GPS điện thoại</div>
+          <div class="price">599.000<small>đ</small></div>
+          <ul>
+            <li>Màn hình HUD 2.8 inch, loa gắn sẵn</li>
+            <li>Chỉ đường, biển tốc độ, camera, CSGT</li>
+            <li>Cảnh báo kẹt xe, tai nạn, nguy hiểm</li>
+            <li>Giọng nói tiếng Việt</li>
+            <li>Bảo hành 12 tháng, cập nhật miễn phí</li>
+          </ul>
+          <button class="btn line full" data-plan="gps">Chọn bản GPS</button>
+        </div>
+        <div class="plan hot rv d1">
+          <span class="tag">NÊN CHỌN</span>
+          <h3>Bản OBD2</h3>
+          <div class="sub">Tốc độ thật từ xe, kèm cục OBD2</div>
+          <div class="price">899.000<small>đ</small></div>
+          <ul>
+            <li>Tất cả tính năng của bản GPS</li>
+            <li class="plus">Kèm cục OBD2 cắm dưới vô lăng</li>
+            <li class="plus">Tốc độ thật từ ECU, sát taplo hơn</li>
+            <li class="plus">Báo check engine, quá nóng, ắc quy yếu</li>
+            <li>Bảo hành 12 tháng, cập nhật miễn phí</li>
+          </ul>
+          <button class="btn main full" data-plan="obd">Chọn bản OBD2</button>
+        </div>
+      </div>
+
+      <form class="order rv" id="dathang" novalidate>
+        <h3>Đặt hàng</h3>
+        <p class="sub">Điền thông tin rồi bấm gửi. Trang chép sẵn nội dung đơn và mở Zalo, bạn chỉ cần dán và gửi. Thông tin không lưu trên trang này.</p>
+        <div class="fgrid two-col">
+          <div class="wide pick">
+            <label><input type="radio" name="plan" value="gps">Bản GPS<span>599.000đ</span></label>
+            <label><input type="radio" name="plan" value="obd" checked>Bản OBD2<span>899.000đ</span></label>
+          </div>
+          <label>Họ tên<input id="oName" autocomplete="name" placeholder="Nguyễn Văn A"></label>
+          <label>Số điện thoại<input id="oPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx"></label>
+          <label class="wide">Địa chỉ nhận hàng<input id="oAddr" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, tỉnh"></label>
+          <label>Dòng xe (không bắt buộc)<input id="oCar" placeholder="VD: Vios 2020"></label>
+          <label>Số lượng<div class="qty"><button type="button" id="qMinus" aria-label="Bớt">−</button><output id="oQty">1</output><button type="button" id="qPlus" aria-label="Thêm">+</button></div></label>
+          <label class="wide">Ghi chú<textarea id="oNote" rows="2" placeholder="Thời gian nhận hàng, câu hỏi thêm..."></textarea></label>
+          <div class="wide total"><span>Tạm tính</span><b id="oTotal">899.000đ</b></div>
+          <div class="wide ferr" id="oErr"></div>
+          <div class="wide orow">
+            <button class="btn main full zbtn" type="submit">Gửi đơn qua Zalo</button>
+            <a class="btn line full" href="tel:0945646999">📞 Gọi 0945 646 999</a>
+          </div>
+          <div class="wide done-box" id="oDone"><b>✅ Đã chép nội dung đơn.</b> Zalo đang mở: dán vào khung chat với 0945 646 999 rồi bấm Gửi. Nếu Zalo không tự mở, <a href="https://zalo.me/0945646999" target="_blank" rel="noopener">bấm vào đây</a>.<pre id="oText"></pre></div>
+        </div>
+      </form>
     </div>
   </section>
 
@@ -367,57 +503,14 @@
     </div>
   </section>
 
-  <section class="block" id="capnhat">
-    <div class="wrap">
-      <div class="eyebrow rv">Cập nhật</div>
-      <h2 class="rv">Cập nhật firmware qua Bluetooth</h2>
-      <p class="lead2 rv">Không cần máy tính, không cần tháo HUD. Làm ngay trên điện thoại.</p>
-      <div class="ota-grid">
-        <div class="ota rv">
-          <ul class="pre">
-            <li>Mở trang này bằng <b>Chrome trên Android</b>.</li>
-            <li>Bật Bluetooth và Vị trí. <b>Thoát hẳn WazeMod</b> để HUD rảnh.</li>
-            <li>HUD đang có điện, để điện thoại ở gần.</li>
-          </ul>
-          <div id="s1">
-            <div class="sub-h"><span class="dot">1</span>Chọn firmware</div>
-            <button class="btn main full" id="latest"><span>⬇ Dùng bản mới nhất</span></button>
-            <div class="or">hoặc</div>
-            <label class="file" for="file"><span id="fileLabel">📂 Chọn file .bin trên máy</span></label>
-            <input type="file" id="file" accept=".bin,application/octet-stream">
-            <div class="info" id="fileInfo"></div>
-          </div>
-          <div id="s2">
-            <div class="sub-h"><span class="dot">2</span>Kết nối HUD</div>
-            <div class="warn-hud" role="note">
-              <div class="ic">!</div>
-              <div>
-                <h4>Tắt hẳn WazeMod trước khi tìm HUD</h4>
-                <p>HUD chỉ kết nối được 1 điện thoại. Còn WazeMod thì Chrome <span class="no">không tìm thấy HUD</span>.</p>
-                <p>Vào <b>Cài đặt → Ứng dụng → WazeMod → Buộc dừng</b>. Vẫn để Bluetooth bật.</p>
-                <p>Nhìn màn hình HUD: <b>hết số km/h</b>, góc trên hiện <span class="scr">● CHỜ BLUETOOTH</span> thì mới bấm nút dưới.</p>
-              </div>
-            </div>
-            <button class="btn line full" id="connect">Kết nối WazeHUD</button>
-            <div class="info" id="devInfo"></div>
-          </div>
-          <div id="s3">
-            <div class="sub-h"><span class="dot">3</span>Nạp</div>
-            <button class="btn main full" id="start" disabled>Bắt đầu cập nhật</button>
-            <div class="bar"><div id="bar"></div></div>
-            <div id="status"></div>
-            <div class="info" id="detail"></div>
-            <button class="btn line full" id="cancel" hidden>Hủy</button>
-          </div>
-        </div>
-        <div class="ota-side">
-          <div class="rv d1"><b>Mất bao lâu?</b>Khoảng 1–2 phút. Giữ màn hình điện thoại sáng, không thoát trang.</div>
-          <div class="rv d2"><b>Lỡ mất kết nối giữa chừng?</b>HUD vẫn giữ firmware cũ và chạy bình thường. Bấm Kết nối rồi nạp lại.</div>
-          <div class="rv d3"><b>Báo “firmware cũ”?</b>HUD đời đầu chưa có cập nhật Bluetooth, cần nạp bằng dây USB một lần. Nhắn Zalo để được hỗ trợ.</div>
-        </div>
-      </div>
+  
+
+  <div class="wrap">
+    <div class="owner rv">
+      <div><b>Đã mua WazeHUD?</b><p>Cập nhật firmware mới hoặc kích hoạt HUD ngay trên điện thoại.</p></div>
+      <a class="btn line" href="capnhat/">Trang cập nhật →</a>
     </div>
-  </section>
+  </div>
 </main>
 
 <footer>
@@ -425,7 +518,7 @@
     <a class="zalo" href="https://zalo.me/0945646999" target="_blank" rel="noopener"><span>Zalo</span>0945 646 999 <small>• Tân An</small></a>
     <div class="foot">
       <span>© 2026 WazeHUD · Bảo hành 12 tháng</span>
-      <nav><a href="#tinhnang">Tính năng</a><a href="#huongdan">Hướng dẫn</a><a href="#tocdo">Tốc độ</a><a href="#capnhat">Cập nhật</a></nav>
+      <nav><a href="#tinhnang">Tính năng</a><a href="#banggia">Bảng giá</a><a href="#huongdan">Hướng dẫn</a><a href="capnhat/">Cập nhật</a></nav>
     </div>
   </div>
 </footer>
@@ -501,191 +594,48 @@
 })();
 </script>
 <script>
-const SVC  = '8a7e00f0-4d6e-4c48-9a9d-484c504c0001';
-const CTRL = '8a7e00f1-4d6e-4c48-9a9d-484c504c0001';
-const DATA = '8a7e00f2-4d6e-4c48-9a9d-484c504c0001';
-const ERR = {
-  1: 'HUD đang bận, thử lại sau vài giây.', 2: 'Kích thước file không hợp lệ.', 3: 'HUD không có vùng nhớ cập nhật.',
-  4: 'Xóa bộ nhớ thất bại.', 5: 'File này không phải firmware của WazeHUD.', 6: 'Ghi bộ nhớ thất bại.',
-  7: 'Quá 20 giây không nhận được dữ liệu.', 8: 'File gửi bị thiếu.', 9: 'File hỏng: kiểm tra không khớp.',
-  10: 'Không đặt được bản mới để khởi động.', 11: 'Đã hủy.', 12: 'Mất kết nối Bluetooth.', 13: 'Dữ liệu đến quá nhanh.'
-};
-const $ = id => document.getElementById(id);
-let image = null, device = null, ctrl = null, data = null;
-let waiters = [], acked = 0, failure = null, busy = false, cancelled = false, wakeLock = null;
-
-function setStatus(text, cls = '') { $('status').textContent = text; $('status').className = cls; }
-function refresh() {
-  $('start').disabled = busy || !image || !ctrl;
-  $('latest').disabled = busy;
-  $('file').disabled = busy;
-  $('s1').classList.toggle('done', !!image);
-  $('s2').classList.toggle('done', !!ctrl);
-}
-
-if (!navigator.bluetooth) {
-  setStatus('Trình duyệt này không hỗ trợ Bluetooth. Hãy mở trang bằng Chrome trên Android.', 'err');
-  $('connect').disabled = true;
-}
-
-const LATEST_URL = 'WazeHUD-CYD-app.bin';
-const cstr = (buf, a, b) => new TextDecoder().decode(buf.subarray(a, b)).replace(/\0.*$/s, '');
-
-function loadImage(buf, label) {
-  if (busy) return;  // never swap the image while it is being sent
-  image = null;
-  if (buf.length < 1024 || buf[0] !== 0xE9) {
-    $('fileInfo').innerHTML = '<span class="err">File không phải firmware ESP32 (.bin của app).</span>';
-  } else {
-    image = buf;
-    const ver = cstr(buf, 48, 80), proj = cstr(buf, 80, 112);
-    // esp_app_desc_t.app_elf_sha256: differs for every build (the build date field does not).
-    const id = Array.from(buf.subarray(176, 180), x => x.toString(16).padStart(2, '0')).join('');
-    $('fileInfo').textContent = `${label} · ${(buf.length / 1024).toFixed(0)} KB · ${proj} ${ver} · mã ${id}`;
+// Order form: compose the order, copy it, open Zalo. Nothing is sent anywhere by this page.
+(() => {
+  const PRICES = { gps: 599000, obd: 899000 }, NAMES = { gps: 'Bản GPS', obd: 'Bản OBD2 (kèm cục OBD2)' };
+  const $ = id => document.getElementById(id), form = $('dathang');
+  let qty = 1;
+  const plan = () => form.querySelector('input[name=plan]:checked').value;
+  const vnd = n => n.toLocaleString('vi-VN') + 'đ';
+  const upd = () => { $('oQty').textContent = qty; $('oTotal').textContent = vnd(PRICES[plan()] * qty); };
+  form.querySelectorAll('input[name=plan]').forEach(r => r.addEventListener('change', upd));
+  $('qMinus').onclick = () => { qty = Math.max(1, qty - 1); upd(); };
+  $('qPlus').onclick = () => { qty = Math.min(20, qty + 1); upd(); };
+  document.querySelectorAll('[data-plan]').forEach(b => b.addEventListener('click', () => {
+    form.querySelector(`input[value=${b.dataset.plan}]`).checked = true; upd();
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => $('oName').focus({ preventScroll: true }), 500);
+  }));
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} t.remove(); return ok;
   }
-  refresh();
-}
-
-$('file').addEventListener('change', async e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  $('fileLabel').textContent = f.name;
-  loadImage(new Uint8Array(await f.arrayBuffer()), 'File trên máy');
-});
-
-$('latest').addEventListener('click', async () => {
-  const btn = $('latest');
-  btn.disabled = true;
-  btn.lastElementChild.textContent = 'Đang tải bản mới nhất...';
-  try {
-    const res = await fetch(`${LATEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    loadImage(new Uint8Array(await res.arrayBuffer()), 'Bản mới nhất');
-    btn.lastElementChild.textContent = image ? '✓ Đã tải bản mới nhất' : '⬇ Dùng bản mới nhất';
-  } catch (e) {
-    image = null;
-    $('fileInfo').innerHTML = '<span class="err">Không tải được bản mới nhất. Kiểm tra mạng rồi thử lại.</span>';
-    btn.lastElementChild.textContent = '⬇ Dùng bản mới nhất';
-    refresh();
-  } finally {
-    btn.disabled = busy;
-  }
-});
-
-function onNotify(ev) {
-  const v = new Uint8Array(ev.target.value.buffer);
-  if (v[0] === 0x83 && v.length >= 5) {
-    acked = v[1] | (v[2] << 8) | (v[3] << 16) | (v[4] << 24) >>> 0;
-  } else if (v[0] === 0x84) {
-    failure = v[1];
-  }
-  const keep = [];
-  for (const w of waiters) { if (w.code === v[0]) w.resolve(v[1]); else keep.push(w); }
-  waiters = keep;
-}
-function waitFor(code, ms) {
-  return new Promise((resolve, reject) => {
-    const w = { code, resolve };
-    waiters.push(w);
-    setTimeout(() => { waiters = waiters.filter(x => x !== w); reject(new Error('timeout')); }, ms);
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('oName').value.trim(), phone = $('oPhone').value.replace(/[^0-9+]/g, ''), addr = $('oAddr').value.trim();
+    const err = !name ? 'Nhập họ tên.' : !/^(\+?84|0)\d{8,10}$/.test(phone) ? 'Số điện thoại chưa đúng.' : !addr ? 'Nhập địa chỉ nhận hàng.' : '';
+    $('oErr').textContent = err;
+    if (err) return;
+    const p = plan(), lines = [
+      'ĐẶT HÀNG WAZEHUD',
+      `Bản: ${NAMES[p]} x ${qty}`,
+      `Tạm tính: ${vnd(PRICES[p] * qty)}`,
+      `Họ tên: ${name}`, `SĐT: ${phone}`, `Địa chỉ: ${addr}`];
+    if ($('oCar').value.trim()) lines.push(`Dòng xe: ${$('oCar').value.trim()}`);
+    if ($('oNote').value.trim()) lines.push(`Ghi chú: ${$('oNote').value.trim()}`);
+    const text = lines.join('\n');
+    await copy(text);
+    $('oText').textContent = text;
+    $('oDone').classList.add('show');
+    window.open('https://zalo.me/0945646999', '_blank', 'noopener');
   });
-}
-
-$('connect').addEventListener('click', async () => {
-  try {
-    setStatus('Đang tìm HUD...');
-    device = await navigator.bluetooth.requestDevice({ filters: [{ name: 'WazeHUD' }], optionalServices: [SVC] });
-    device.addEventListener('gattserverdisconnected', () => {
-      ctrl = data = null;
-      $('devInfo').textContent = 'Đã ngắt kết nối.';
-      if (busy) failure = failure ?? 12;
-      refresh();
-    });
-    const server = await device.gatt.connect();
-    const svc = await server.getPrimaryService(SVC);
-    ctrl = await svc.getCharacteristic(CTRL);
-    data = await svc.getCharacteristic(DATA);
-    ctrl.addEventListener('characteristicvaluechanged', onNotify);
-    await ctrl.startNotifications();
-    $('devInfo').textContent = '✅ Đã kết nối ' + (device.name || 'WazeHUD');
-    setStatus('');
-  } catch (e) {
-    ctrl = data = null;
-    const msg = String(e && e.message || e);
-    if (/No Services|service/i.test(msg)) setStatus('HUD đang chạy firmware cũ, chưa có cập nhật Bluetooth. Cần nạp bằng dây USB một lần.', 'err');
-    else if (!/cancel/i.test(msg)) setStatus('Không kết nối được: ' + msg, 'err');
-    else setStatus('');
-  }
-  refresh();
-});
-
-$('cancel').addEventListener('click', async () => {
-  cancelled = true;
-  try { await ctrl.writeValueWithResponse(new Uint8Array([3])); } catch (_) {}
-});
-
-async function sendChunk(bytes) {
-  if (data.writeValueWithoutResponse) return data.writeValueWithoutResponse(bytes);
-  return data.writeValue(bytes);
-}
-
-$('start').addEventListener('click', async () => {
-  busy = true; cancelled = false; failure = null; acked = 0;
-  $('cancel').hidden = false;
-  refresh();
-  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (_) {}
-  const size = image.length;
-  const t0 = performance.now();
-  try {
-    setStatus('HUD đang xóa bộ nhớ cũ (khoảng 10–30 giây)...', 'warn');
-    $('bar').style.width = '0%';
-    const begin = new Uint8Array([1, size & 255, (size >> 8) & 255, (size >> 16) & 255, (size >>> 24) & 255]);
-    const ready = waitFor(0x81, 90000);
-    await ctrl.writeValueWithResponse(begin);
-    const code = await ready;
-    if (code !== 0) throw new Error(ERR[code] || ('Lỗi ' + code));
-
-    setStatus('Đang nạp...', '');
-    let chunk = 240, sent = 0;
-    const WINDOW = 48 * 1024;
-    while (sent < size) {
-      if (cancelled) throw new Error(ERR[11]);
-      if (failure !== null) throw new Error(ERR[failure] || ('Lỗi ' + failure));
-      if (sent - acked > WINDOW) { await new Promise(r => setTimeout(r, 20)); continue; }
-      const part = image.subarray(sent, Math.min(size, sent + chunk));
-      try {
-        await sendChunk(part);
-      } catch (e) {
-        if (sent === 0 && chunk > 20) { chunk = chunk > 180 ? 180 : 20; continue; }  // smaller MTU
-        throw e;
-      }
-      sent += part.length;
-      const pct = Math.floor(sent * 100 / size);
-      $('bar').style.width = pct + '%';
-      const secs = (performance.now() - t0) / 1000;
-      $('detail').textContent = `${pct}% · ${(sent / 1024).toFixed(0)}/${(size / 1024).toFixed(0)} KB · ${(sent / 1024 / secs).toFixed(1)} KB/s`;
-      setStatus('Đang nạp: ' + pct + '%');
-    }
-
-    setStatus('HUD đang kiểm tra file...', 'warn');
-    const finished = waitFor(0x82, 60000);
-    await ctrl.writeValueWithResponse(new Uint8Array([2]));
-    const fin = await finished;
-    if (fin !== 0) throw new Error(ERR[fin] || ('Lỗi ' + fin));
-    $('bar').style.width = '100%';
-    setStatus('✅ Cập nhật thành công! HUD đang khởi động lại.', 'ok');
-    $('detail').textContent = `Xong trong ${Math.round((performance.now() - t0) / 1000)} giây. Mở lại WazeMod để dùng.`;
-  } catch (e) {
-    const msg = e.message === 'timeout' ? 'HUD không phản hồi.' : (failure !== null ? (ERR[failure] || e.message) : e.message);
-    setStatus('❌ ' + msg, 'err');
-    $('detail').textContent = 'HUD vẫn giữ firmware cũ. Có thể bấm Kết nối rồi thử lại.';
-  } finally {
-    busy = false;
-    $('cancel').hidden = true;
-    try { await wakeLock?.release(); } catch (_) {}
-    refresh();
-  }
-});
+  upd();
+})();
 </script>
 </body>
 </html>

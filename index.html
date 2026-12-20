@@ -300,6 +300,21 @@
     .fgrid .wide { grid-column: 1 / -1; }
     .orow { grid-template-columns: 1fr 1fr; }
   }
+  /* Real-car clip */
+  .clip { display: grid; gap: 22px; align-items: center; }
+  .clip .vid { position: relative; justify-self: center; width: min(100%, 340px); aspect-ratio: 9 / 16; border-radius: 28px; overflow: hidden;
+               background: #000; box-shadow: 0 30px 60px rgba(13,23,38,.25); border: 6px solid #fff; }
+  .clip video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .clip .live { position: absolute; left: 12px; top: 12px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; font-weight: 800;
+                letter-spacing: .06em; padding: 4px 10px; border-radius: 999px; display: flex; align-items: center; gap: 6px; }
+  .clip .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse .9s ease-in-out infinite alternate; }
+  .clip ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; counter-reset: c; }
+  .clip li { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px 14px 58px; position: relative; color: var(--ink2); font-size: 15px; }
+  .clip li b { color: var(--ink); display: block; font-size: 16px; }
+  .clip li::before { counter-increment: c; content: counter(c); position: absolute; left: 16px; top: 14px; width: 30px; height: 30px; border-radius: 10px;
+                     background: var(--ink); color: #fff; font-weight: 900; display: grid; place-items: center; }
+  .clip li.red::before { background: var(--red); }
+  @media (min-width: 820px) { .clip { grid-template-columns: 360px 1fr; gap: 40px; } }
 </style>
 </head>
 <body>
@@ -353,6 +368,24 @@
         <div class="stat"><b>899k</b><span>bản OBD2, kèm cục OBD2</span></div>
         <div class="stat"><b>12 tháng</b><span>bảo hành</span></div>
         <div class="stat"><b>0đ</b><span>phí hàng tháng</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="video">
+    <div class="wrap">
+      <div class="eyebrow rv">Chạy thật trên xe</div>
+      <h2 class="rv">Xem WazeHUD trên đường</h2>
+      <div class="clip">
+        <div class="vid rv">
+          <video src="media/hud-tren-xe.mp4" poster="media/hud-tren-xe.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Clip WazeHUD đặt trên taplo khi xe đang chạy"></video>
+          <span class="live"><i></i>QUAY THẬT</span>
+        </div>
+        <ol>
+          <li class="rv d1"><b>Biển 50 hiện theo đoạn đường</b>Biển giới hạn lấy từ Waze, đổi ngay khi vào đoạn đường mới.</li>
+          <li class="rv d2"><b>Mũi tên rẽ và khoảng cách</b>Biết trước còn bao nhiêu mét tới chỗ rẽ, tên đường sắp vào, giờ tới nơi.</li>
+          <li class="red rv d3"><b>Vượt 50: số chuyển đỏ, viền đỏ</b>Liếc qua là biết đang quá tốc độ, không cần nhìn đồng hồ hay điện thoại.</li>
+        </ol>
       </div>
     </div>
   </section>

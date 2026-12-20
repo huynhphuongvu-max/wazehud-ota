@@ -315,6 +315,10 @@
                      background: var(--ink); color: #fff; font-weight: 900; display: grid; place-items: center; }
   .clip li.red::before { background: var(--red); }
   @media (min-width: 820px) { .clip { grid-template-columns: 360px 1fr; gap: 40px; } }
+  a.wm { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .wm-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 14px; font-weight: 800; color: var(--blue);
+            background: #f0f7ff; border: 1.5px solid #cfe5ff; border-radius: 10px; padding: 6px 12px; text-decoration: none; transition: background .2s; }
+  .wm-btn:hover { background: #e0efff; }
 </style>
 </head>
 <body>
@@ -437,7 +441,7 @@
     <div class="wrap">
       <div class="eyebrow rv">Bảng giá</div>
       <h2 class="rv">Chọn bản phù hợp với xe bạn</h2>
-      <p class="lead2 rv">Mua một lần, không phí hàng tháng. Cả hai bản đều cần điện thoại Android cài WazeMod.</p>
+      <p class="lead2 rv">Mua một lần, không phí hàng tháng. Cả hai bản đều cần điện thoại Android cài <a class="wm" href="https://wazemod.io.vn/#download" target="_blank" rel="noopener">WazeMod</a>.</p>
       <div class="plans">
         <div class="plan rv">
           <h3>Bản GPS</h3>
@@ -500,7 +504,7 @@
       <h2 class="rv">Dùng trong 4 bước</h2>
       <ol class="steps" style="padding:0;margin:0">
         <li class="rv"><h3>Cắm nguồn USB</h3><p>Cổng USB hoặc tẩu sạc trên xe. HUD bật ngay khi có điện.</p></li>
-        <li class="rv d1"><h3>Cài WazeMod</h3><p>Trên điện thoại Android. Bật Bluetooth và Vị trí. Chưa hỗ trợ iPhone.</p></li>
+        <li class="rv d1"><h3>Cài WazeMod</h3><p>Trên điện thoại Android. Bật Bluetooth và Vị trí. Chưa hỗ trợ iPhone.</p><a class="wm-btn" href="https://wazemod.io.vn/#download" target="_blank" rel="noopener">Tải WazeMod ↗</a></li>
         <li class="rv d2"><h3>Kết nối HUD</h3><p>Trong cài đặt WazeMod, mục HUD, bật kết nối và chọn <b>WazeHUD</b>.</p></li>
         <li class="rv d3"><h3>Chọn điểm đến</h3><p>Mở Waze dẫn đường như bình thường. HUD hiện ngay.</p></li>
       </ol>

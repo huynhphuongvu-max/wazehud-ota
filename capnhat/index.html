@@ -436,7 +436,11 @@ if (!navigator.bluetooth) {
   $('connect').disabled = true;
 }
 
-const LATEST_URL = '../WazeHUD-CYD-app.bin';
+// ?ban=<mã 8 ký tự> mở bản làm riêng cho một khách; không có thì dùng bản chung.
+const CUSTOM = (new URLSearchParams(location.search).get('ban') || '').match(/^[0-9a-f]{8}$/)?.[0];
+const LATEST_URL = CUSTOM ? `../rieng/WazeHUD-${CUSTOM}.bin` : '../WazeHUD-CYD-app.bin';
+const BUILD_NAME = CUSTOM ? 'bản riêng của bạn' : 'bản mới nhất';
+if (CUSTOM) $('latest').lastElementChild.textContent = `⬇ Dùng ${BUILD_NAME}`;
 const cstr = (buf, a, b) => new TextDecoder().decode(buf.subarray(a, b)).replace(/\0.*$/s, '');
 
 function loadImage(buf, label) {
@@ -464,16 +468,16 @@ $('file').addEventListener('change', async e => {
 $('latest').addEventListener('click', async () => {
   const btn = $('latest');
   btn.disabled = true;
-  btn.lastElementChild.textContent = 'Đang tải bản mới nhất...';
+  btn.lastElementChild.textContent = `Đang tải ${BUILD_NAME}...`;
   try {
     const res = await fetch(`${LATEST_URL}?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    loadImage(new Uint8Array(await res.arrayBuffer()), 'Bản mới nhất');
-    btn.lastElementChild.textContent = image ? '✓ Đã tải bản mới nhất' : '⬇ Dùng bản mới nhất';
+    loadImage(new Uint8Array(await res.arrayBuffer()), CUSTOM ? 'Bản riêng' : 'Bản mới nhất');
+    btn.lastElementChild.textContent = `${image ? '✓ Đã tải' : '⬇ Dùng'} ${BUILD_NAME}`;
   } catch (e) {
     image = null;
-    $('fileInfo').innerHTML = '<span class="err">Không tải được bản mới nhất. Kiểm tra mạng rồi thử lại.</span>';
-    btn.lastElementChild.textContent = '⬇ Dùng bản mới nhất';
+    $('fileInfo').innerHTML = '<span class="err">Không tải được firmware. Kiểm tra mạng rồi thử lại.</span>';
+    btn.lastElementChild.textContent = `⬇ Dùng ${BUILD_NAME}`;
     refresh();
   } finally {
     btn.disabled = busy;
